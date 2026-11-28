@@ -5,7 +5,7 @@ Chunk: bring the devcontainer up to the agent-kit/agentd/control pattern
 `notes/from-control/brief-2026-11-28-status-and-thermo-path.md`. Single
 PR to `main` from branch `agent/devcontainer-claude`.
 
-- [ ] **Devcontainer: Claude Code alongside pi** (host session). Dockerfile
+- [x] **Devcontainer: Claude Code alongside pi** (host session). Dockerfile
   installs Claude Code, pre-creates `~/.claude`, pins the uv image.
   devcontainer.json adds worker skills RO at `~/.claude/skills`, the
   `blog-claude-config` volume, `CLAUDE_CONFIG_DIR`,

@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-11-29: Claude Code in the devcontainer; control's status brief
+
+The agent devcontainer now runs Claude Code alongside pi, and the repo docs
+the project catalog reads are current again.
+
+- Devcontainer: Claude Code installed in the image (auto-updater off;
+  updates come from rebuilding), its login and sessions kept in the
+  `blog-claude-config` volume rather than the host's `~/.claude`, worker
+  skills mounted read-only for both agents, and the global instructions
+  linked into place for each. `CLAUDE.md` imports `AGENTS.md`. Claude may
+  run unsupervised goals here; it is on jef's usage-capped plan, so only
+  `hero.py` spend counts against a goal's cap. Verified in the rebuilt
+  container: no `ssh`, both agents start, `REQUIRE_NODE=1 scripts/check`
+  passes.
+- Preview from the container: port 1111 reaches the host only when jef
+  starts `zola serve` from a host shell (`devcontainer exec`). A server
+  started in an agent's Bash answers inside the container but not on the
+  host (most likely Claude Code's sandbox). `notes/post-workflow.md` and
+  `AGENTS.md` now say so.
+- Brief: brief-2026-11-28-status-and-thermo-path.md. The Project summary's
+  Status was refreshed (PRs #6 and #7 merged, Claude in the container) and
+  the thermo backlog item points at `~/lab/archive/thermo/`.
+
 ## 2026-11-22: content, AI policy page, hero banner
 
 jef's own landing and about text is live, his AI policy has its own page,

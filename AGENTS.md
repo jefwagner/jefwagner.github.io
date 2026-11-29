@@ -20,14 +20,15 @@ below). Agents build the infrastructure: templates, CSS, JS, scripts, tests,
 CI.
 
 **Status:** live since 2026-11-21. `main` is the site: GitHub Actions
-(`.github/workflows/site.yml`) checks every push and PR, and deploys on push to
-`main`. First post `/posts/thermo/` is published. Landing and about text are
-jef's; his AI policy is its own page, `/ai-policy/`, linked from the site
+(`.github/workflows/site.yml`) checks every push and PR, and deploys on push
+to `main`. First post `/posts/thermo/` is published. Landing and about text
+are jef's; his AI policy is its own page, `/ai-policy/`, linked from the site
 footer. The hero is the moonbase day/night banner, credited in the footer
-(`hero_credit`). New posts follow `notes/post-workflow.md`.
-2026-11-27: moved from `~/github-pages` to `~/projects/blog` and given an
-agent devcontainer; the `docs/wrap-up-hero` close-out still awaits its PR
-to `main`.
+(`hero_credit`); its close-out merged as PR #6. The repo lives at
+`~/projects/blog` and agents work in its devcontainer (PR #7), now with
+Claude Code alongside pi (branch `agent/devcontainer-claude`, PR pending).
+Next: new posts, following `notes/post-workflow.md`; open items are in
+`backlog.md`.
 
 ## Writing rule (prose is jef's)
 
@@ -96,7 +97,7 @@ Free to run without asking (read-only checks):
 ```text
 zola build --output-dir <tmpdir>                                 # build (never into the repo)
 zola serve [--drafts]                                            # local preview (host)
-zola serve --drafts --interface 0.0.0.0 -u 127.0.0.1             # preview from the container
+zola serve --drafts --interface 0.0.0.0 -u 127.0.0.1             # preview from the container: jef starts it from the host via devcontainer exec (notes/post-workflow.md)
 scripts/check                                                    # all suites, as CI runs them
 python3 tests/check_site.py                                      # site checks only (Python 3.10+)
 ```

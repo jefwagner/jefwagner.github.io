@@ -1,7 +1,7 @@
 # Backlog
 
 - Thermo post leftovers (optional review points from
-  `~/lab/thermo/notes/basics-comments.md`, now applying to
+  `~/lab/archive/thermo/notes/basics-comments.md`, now applying to
   `content/posts/thermo/index.md`): drop "(up to a sign)" in the Legendre
   section; name $1/T$ in the reservoir result. jef's prose to write.
 - Scrollytelling page template (sticky graphic panel + steps).
@@ -22,3 +22,8 @@
 - Hero `background-position: center bottom` so very wide screens keep the
   banner's bottom activity strip (or-img-gen finding; cropped at 2560px).
 - Per-post hero banners via `from_post` with a fixed setting (or-img-gen).
+- agent-kit gaps to raise upstream (not fixable here; found 2026-11-28
+  bringing the devcontainer to the agent-kit pattern): S3's key allowlist
+  lacks `postStartCommand`, and no profile/`agentkit.toml` field publishes
+  a port (blog's 1111). Waits for the agentkit render, as do moving
+  `git-askpass.sh`, 8g/4 CPUs and `agentkit.toml`.

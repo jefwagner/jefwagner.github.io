@@ -20,14 +20,15 @@ below). Agents build the infrastructure: templates, CSS, JS, scripts, tests,
 CI.
 
 **Status:** live since 2026-11-21. `main` is the site: GitHub Actions
-(`.github/workflows/site.yml`) checks every push and PR, and deploys on push to
-`main`. First post `/posts/thermo/` is published. Landing and about text are
-jef's; his AI policy is its own page, `/ai-policy/`, linked from the site
+(`.github/workflows/site.yml`) checks every push and PR, and deploys on push
+to `main`. First post `/posts/thermo/` is published. Landing and about text
+are jef's; his AI policy is its own page, `/ai-policy/`, linked from the site
 footer. The hero is the moonbase day/night banner, credited in the footer
-(`hero_credit`). New posts follow `notes/post-workflow.md`.
-2026-11-27: moved from `~/github-pages` to `~/projects/blog` and given an
-agent devcontainer; the `docs/wrap-up-hero` close-out still awaits its PR
-to `main`.
+(`hero_credit`); its close-out merged as PR #6. The repo lives at
+`~/projects/blog` and agents work in its devcontainer (PR #7), now with
+Claude Code alongside pi (branch `agent/devcontainer-claude`, PR pending).
+Next: new posts, following `notes/post-workflow.md`; open items are in
+`backlog.md`.
 
 ## Writing rule (prose is jef's)
 
@@ -84,8 +85,9 @@ to `main`.
 - `planning/` — handoff docs for work done in other repos (flint docs, the
   hero-image lab experiment). Historical: they name the old clone path
   `~/github-pages`; the repo is now `~/projects/blog`.
-- `.devcontainer/` — the agent container (see Containment); `git-askpass.sh`
-  supplies the repo PAT inside it.
+- `.devcontainer/` — the agent container, with pi and Claude Code (see
+  Containment); `git-askpass.sh` supplies the repo PAT inside it.
+- `CLAUDE.md` — imports this file for Claude Code.
 - `todo.md`, `backlog.md`, `changelog.md` — tdd-mode planning and history.
 
 ## Build and test
@@ -95,7 +97,7 @@ Free to run without asking (read-only checks):
 ```text
 zola build --output-dir <tmpdir>                                 # build (never into the repo)
 zola serve [--drafts]                                            # local preview (host)
-zola serve --drafts --interface 0.0.0.0 -u 127.0.0.1             # preview from the container
+zola serve --drafts --interface 0.0.0.0 -u 127.0.0.1             # preview from the container: jef starts it from the host via devcontainer exec (notes/post-workflow.md)
 scripts/check                                                    # all suites, as CI runs them
 python3 tests/check_site.py                                      # site checks only (Python 3.10+)
 ```
@@ -121,10 +123,11 @@ gitignored.
 ## Modes of work
 
 The modes and their rules come from the global instructions
-(`~/.pi/agent/AGENTS.md`) and the skills: `/skill:pair`, `/skill:tdd-plan`
-then `/skill:tdd-implement`, `/skill:unsupervised-goal` then
-`/skill:unsupervised-run`. The default is **pair**. All three modes are
-allowed in this repo; switching is jef's call.
+(`~/.pi/agent/AGENTS.md`, and `~/.claude/CLAUDE.md` for Claude Code) and the
+skills: `pair`, `tdd-plan` then `tdd-implement`, `unsupervised-goal` then
+`unsupervised-run` (`/skill:<name>` in pi, `/<name>` in Claude Code). The
+default is **pair**. All three modes are allowed in this repo, for both pi
+and Claude Code; switching is jef's call.
 
 What this repo adds:
 
@@ -141,7 +144,9 @@ What this repo adds:
 - **Spend has two meters here.** `scripts/hero.py` paid commands spend the
   same OpenRouter key as pi. In an unsupervised run, count them against the
   goal's cap (`--max-cost` per call, plus `spend.py`), and don't run them at
-  all unless the goal says so.
+  all unless the goal says so. Claude Code runs on jef's plan, which is
+  usage-capped rather than metered, so it has no `spend.py` meter here; a
+  Claude-run goal still counts any `hero.py` spend against its cap.
 
 ## Planning and progress files
 
@@ -152,7 +157,8 @@ ideas, triaged in planning), `changelog.md` (dated history, written by
 ## Containment
 
 **Work inside the devcontainer** (`devcontainer up --workspace-folder .`,
-then `devcontainer exec --workspace-folder . pi`). The properties below are
+then `devcontainer exec --workspace-folder . pi`, or `… claude`; the first
+Claude session asks jef to sign in once). The properties below are
 enforced by the container, not promised by this file: a session on the host
 has the personal SSH key and defeats all of it. If a session is running
 outside the container, say so before doing anything else.
@@ -165,6 +171,11 @@ outside the container, say so before doing anything else.
   repo's PAT, no lab-bot GitHub credential.
 - **One API key**: the lab-bot's spend-capped OpenRouter key at
   `~/.pi/agent/auth.json`, used by pi and by `scripts/hero.py`.
+- **One Claude login**: jef's usage-capped Claude plan, signed in once and
+  kept in the `blog-claude-config` Docker volume at `~/.claude`. This is a
+  personal credential, an accepted exception (agent-kit spec); the host's
+  `~/.claude` is not mounted. `docker volume rm blog-claude-config` revokes
+  it from the container.
 - **No `~/.aws`, `~/.azure`, `~/.config/lab-bot`, or host tool directory.**
 - **`~/wiki/` is read-only.** The instructions, skills and
   `~/tools/spend.py` are read-only too.

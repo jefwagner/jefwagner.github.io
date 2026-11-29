@@ -41,20 +41,26 @@ RUN tarball="zola-v${ZOLA_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
     && zola --version
 
 # uv, for scripts/check and the PEP 723 scripts (tests, hero.py, spend.py).
-# No system Python on purpose: uv fetches 3.12, as in CI.
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+# No system Python on purpose: uv fetches 3.12, as in CI. Pinned, like zola,
+# so a rebuild doesn't silently change the toolchain.
+COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /bin/
 ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=automatic
 
-# Node.js LTS: the KaTeX render check (tests/katex_check.js) and pi.
+# Node.js LTS: the KaTeX render check (tests/katex_check.js), pi and Claude
+# Code (same install as agent-kit, agentd and control).
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g @earendil-works/pi-coding-agent
+    && npm install -g @earendil-works/pi-coding-agent @anthropic-ai/claude-code
 
 # pi's config dir: auth.json is mounted in; pi writes sessions beside it.
 RUN mkdir -p /home/vscode/.pi/agent && chown -R vscode:vscode /home/vscode/.pi
+
+# Claude Code's config dir: target of a named Docker volume (NOT the host
+# ~/.claude). Pre-created so the volume is seeded vscode-owned.
+RUN mkdir -p /home/vscode/.claude && chown -R vscode:vscode /home/vscode/.claude
 
 RUN mkdir -p /workspace && chown vscode:vscode /workspace
 

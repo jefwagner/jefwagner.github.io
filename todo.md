@@ -36,7 +36,7 @@ repo 2 of 5). All commits land on `main`; confirm each push in its turn.
         publishing).
 
       Push with `GIT_ASKPASS=/workspace/.devcontainer/git-askpass.sh`.
-- [ ] After jef's rebuild, run the brief's Outcome 4 checks from inside
+- [x] After jef's rebuild, run the brief's Outcome 4 checks from inside
       (umask, wiki read-only, links, git over HTTPS only, outbox and
       notify-jef, spend.py, Claude signed in, `zola --version` is
       0.23.6, `zola build --output-dir <tmpdir>`,

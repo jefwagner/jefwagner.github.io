@@ -21,14 +21,14 @@ CI.
 
 **Status:** live since 2026-11-21. `main` is the site: GitHub Actions
 (`.github/workflows/site.yml`) checks every push and PR, and deploys on push
-to `main`. First post `/posts/thermo/` is published. Landing and about text
-are jef's; his AI policy is its own page, `/ai-policy/`, linked from the site
-footer. The hero is the moonbase day/night banner, credited in the footer
-(`hero_credit`); its close-out merged as PR #6. The repo lives at
-`~/projects/blog` and agents work in its devcontainer (PR #7), now with
-Claude Code alongside pi (branch `agent/devcontainer-claude`, PR pending).
-Next: new posts, following `notes/post-workflow.md`; open items are in
-`backlog.md`.
+to `main`, which takes changes only through a PR. First post
+`/posts/thermo/` is published. Landing and about text are jef's; his AI
+policy is its own page, `/ai-policy/`, linked from the site footer. The hero
+is the moonbase day/night banner, credited in the footer (`hero_credit`).
+The repo lives at `~/projects/blog`; agents (pi and Claude Code) work in a
+devcontainer rendered by `agentkit` from `agentkit.toml` since 2026-12-07.
+It publishes no port yet, so previews run on the host. Next: new posts,
+following `notes/post-workflow.md`; open items are in `backlog.md`.
 
 ## Writing rule (prose is jef's)
 
@@ -82,6 +82,9 @@ Next: new posts, following `notes/post-workflow.md`; open items are in
   preview (incl. over SSH), checks, PR, merge = deploy, undo.
 - `notes/hero-images.md` — making hero banners: day/night pairs, shape,
   the `hero.py` workflow, cost and key handling.
+- `notes/migration-2026-12.md` — the agentkit migration: in-container
+  check results, what agent-base provides, and the port-publishing ask
+  for agent-kit.
 - `planning/` — handoff docs for work done in other repos (flint docs, the
   hero-image lab experiment). Historical: they name the old clone path
   `~/github-pages`; the repo is now `~/projects/blog`.
@@ -211,8 +214,9 @@ stop and say so.
 
 ### Branches
 
-- **`main` is the live site**: every push to it deploys. It rejects
-  force-pushes and deletion (branch protection), which binds jef too.
+- **`main` is the live site**: every push to it deploys. It takes changes
+  only through a pull request and rejects force-pushes and deletion
+  (repository rules), which bind jef too.
 - Agent work goes on `agent/<short-desc>` branches; posts on `post/<slug>`
   (`scripts/new_post.py`, `notes/post-workflow.md`). Never commit to `main`
   directly, and never push or merge to it unless jef asks in that same turn.

@@ -22,8 +22,7 @@
 - Hero `background-position: center bottom` so very wide screens keep the
   banner's bottom activity strip (or-img-gen finding; cropped at 2560px).
 - Per-post hero banners via `from_post` with a fixed setting (or-img-gen).
-- agent-kit gaps to raise upstream (not fixable here; found 2026-11-28
-  bringing the devcontainer to the agent-kit pattern): S3's key allowlist
-  lacks `postStartCommand`, and no profile/`agentkit.toml` field publishes
-  a port (blog's 1111). Waits for the agentkit render, as do moving
-  `git-askpass.sh`, 8g/4 CPUs and `agentkit.toml`.
+- agent-kit gap, to raise upstream: no `agentkit.toml` field publishes a
+  port, so the rendered container has no 1111 and the preview runs on the
+  host (`notes/post-workflow.md`). When agent-kit gains one, publish
+  127.0.0.1:1111 again and restore the in-container preview.

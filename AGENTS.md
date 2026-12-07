@@ -85,8 +85,13 @@ Next: new posts, following `notes/post-workflow.md`; open items are in
 - `planning/` — handoff docs for work done in other repos (flint docs, the
   hero-image lab experiment). Historical: they name the old clone path
   `~/github-pages`; the repo is now `~/projects/blog`.
+- `agentkit.toml` — the agent container's config (kind, agents, extras).
 - `.devcontainer/` — the agent container, with pi and Claude Code (see
-  Containment); `git-askpass.sh` supplies the repo PAT inside it.
+  Containment). **Generated** by `agentkit render` from `agentkit.toml`:
+  never hand-edit it; change the toml and jef re-renders. The one
+  exception is `Dockerfile.local` (the pinned zola), which render appends
+  to the generated Dockerfile verbatim. `.devcontainer/git-askpass.sh`
+  supplies the repo PAT.
 - `CLAUDE.md` — imports this file for Claude Code.
 - `todo.md`, `backlog.md`, `changelog.md` — tdd-mode planning and history.
 
@@ -96,8 +101,7 @@ Free to run without asking (read-only checks):
 
 ```text
 zola build --output-dir <tmpdir>                                 # build (never into the repo)
-zola serve [--drafts]                                            # local preview (host)
-zola serve --drafts --interface 0.0.0.0 -u 127.0.0.1             # preview from the container: jef starts it from the host via devcontainer exec (notes/post-workflow.md)
+zola serve [--drafts]                                            # local preview: on the host, outside the container, which publishes no port (notes/post-workflow.md)
 scripts/check                                                    # all suites, as CI runs them
 python3 tests/check_site.py                                      # site checks only (Python 3.10+)
 ```
@@ -182,8 +186,9 @@ outside the container, say so before doing anything else.
 - **No mail credentials.** The one writable path outside the workspace is
   `~/outbox`, where `notify-jef` drops a message for agentd on the host to
   check and send. The container can't choose the recipient.
-- `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`; port 1111 is
-  published on the host's loopback only, for the preview.
+- `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, 8g / 4 CPUs
+  (agentkit's common limits). No port is published: until agentkit can
+  publish one, preview with `zola serve` on the host.
 
 Consequence: **the worst realistic outcome of a bad unattended run is commits
 and `agent/*` branches in this repo, plus one notification to jef.** It can't
@@ -195,8 +200,8 @@ changes only through a PR jef merges.
 Agent sessions push as `jefwagner` with a fine-grained PAT scoped to
 `jefwagner/jefwagner.github.io` only (Contents read/write; see the
 `pat-setup` skill). It lives at `~/.config/jef/blog-pat` (mode 600, outside
-the repo) and is mounted at the same path. `git-askpass.sh` reads it at call
-time; `devcontainer.json` sets `GIT_ASKPASS`, `GIT_TERMINAL_PROMPT=0` and
+the repo) and is mounted at the same path. `.devcontainer/git-askpass.sh`
+reads it at call time; `devcontainer.json` sets `GIT_ASKPASS`, `GIT_TERMINAL_PROMPT=0` and
 `GIT_SSH_COMMAND=/bin/false`. The remote is HTTPS.
 
 The PAT has **no Workflows permission**, so a push that changes

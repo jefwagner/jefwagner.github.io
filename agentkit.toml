@@ -1,0 +1,9 @@
+# blog: agentkit config, imported by agentkit 0.1.0 and reviewed against
+# control's brief-2026-12-06-migrate-hand-moved (decision 1).
+# .devcontainer/ is rendered from this file; never hand-edit it.
+name = "blog"
+profile = "project"
+agents = ["pi", "claude"]
+unsupervised = true
+wiki = true
+apt = ["ripgrep"]

@@ -4,5 +4,8 @@
 # Python bytecode from running tests/
 __pycache__/
 
+# pi sessions (PI_CODING_AGENT_SESSION_DIR in the rendered devcontainer)
+/.pi-sessions/
+
 # hero image work: raw generations, previews, OpenRouter cost log
 /hero-work/

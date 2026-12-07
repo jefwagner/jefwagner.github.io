@@ -20,7 +20,7 @@ repo 2 of 5). All commits land on `main`; confirm each push in its turn.
         can publish ports;
       - the placeholder-PAT `touch` in `initializeCommand`: rendered, or
         dropped with a reason.
-- [ ] Commit the rendered `.devcontainer/`, reviewed with jef against
+- [x] Commit the rendered `.devcontainer/`, reviewed with jef against
       Outcome 2, so blog is `managed` and clean in `agentkit audit`. The
       same commit:
       - `Dockerfile.local` with the pinned zola (same version and sha256
@@ -38,7 +38,8 @@ repo 2 of 5). All commits land on `main`; confirm each push in its turn.
       Push with `GIT_ASKPASS=/workspace/.devcontainer/git-askpass.sh`.
 - [ ] After jef's rebuild, run the brief's Outcome 4 checks from inside
       (umask, wiki read-only, links, git over HTTPS only, outbox and
-      notify-jef, spend.py, Claude signed in,
+      notify-jef, spend.py, Claude signed in, `zola --version` is
+      0.23.6, `zola build --output-dir <tmpdir>`,
       `REQUIRE_NODE=1 scripts/check`). Record them in
       `notes/migration-2026-12.md`, with wording jef can pass to
       agent-kit about port publishing.

@@ -1,0 +1,15 @@
+# blog: zola, which no agentkit extra or apt package covers. Pinned to the
+# same release and sha256 as .github/workflows/site.yml (tests/check_site.py
+# keeps the CI pin equal to the local zola, so a bump changes both places).
+# Zola 0.23 is a breaking release; don't float it. This can go if agent-kit
+# gains a zola extra.
+USER root
+ARG ZOLA_VERSION=0.23.6
+ARG ZOLA_SHA256=8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4
+RUN tarball="zola-v${ZOLA_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
+    && curl -fsSLO "https://github.com/getzola/zola/releases/download/v${ZOLA_VERSION}/${tarball}" \
+    && echo "${ZOLA_SHA256}  ${tarball}" | sha256sum -c - \
+    && tar -xzf "$tarball" -C /usr/local/bin zola \
+    && rm "$tarball" \
+    && zola --version
+USER vscode

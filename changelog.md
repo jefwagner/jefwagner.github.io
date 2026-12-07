@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-07: agent container rendered by agentkit
+
+The agent devcontainer is no longer hand-written: `agentkit render`
+generates it from `agentkit.toml`, as for agent-kit, agentd and control,
+and `agentkit audit` reports blog `managed` and clean (PRs #9 and this
+close-out).
+
+- Config: `agentkit.toml` (project; pi and Claude Code; unsupervised; no
+  extras; `apt = ["ripgrep"]`). Every item `agentkit import` couldn't map
+  is explained in its commit. The one repo-specific build step, zola 0.23.6
+  pinned to CI's sha256, is in `.devcontainer/Dockerfile.local`, which
+  render appends verbatim.
+- What changed for agents: the image is `agent-base` (uv, node, pi, Claude
+  Code and the ssh purge come from it); limits are 8g / 4 CPUs; the login
+  shell is zsh; askpass moved to `.devcontainer/git-askpass.sh`; pi
+  sessions go to `.pi-sessions/` (gitignored). The Claude login volume
+  carried over.
+- Preview: agentkit can't publish a port yet, so port 1111 is gone and the
+  preview runs on the host (`notes/post-workflow.md`). The ask for
+  agent-kit is in `notes/migration-2026-12.md`, with the in-container
+  check results.
+- `main` takes changes only through a pull request (a repository rule),
+  so the brief's "land on `main`" went through PRs; `AGENTS.md` now says
+  so.
+- Brief: brief-2026-12-06-migrate-hand-moved.md.
+
 ## 2026-11-29: Claude Code in the devcontainer; control's status brief
 
 The agent devcontainer now runs Claude Code alongside pi, and the repo docs

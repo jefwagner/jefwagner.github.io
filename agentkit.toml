@@ -2,6 +2,7 @@
 # control's brief-2026-12-06-migrate-hand-moved (decision 1).
 # .devcontainer/ is rendered from this file; never hand-edit it.
 name = "blog"
+github_repo = "jefwagner/jefwagner.github.io"
 profile = "project"
 agents = ["pi", "claude"]
 unsupervised = true

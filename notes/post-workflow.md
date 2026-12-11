@@ -75,12 +75,20 @@ math). Images and widget JS go in the bundle folder next to `index.md`.
 ### With the devcontainer
 
 The container publishes no port: agentkit can't publish one yet. Until it
-can, preview on the host, outside the container: run `zola serve --drafts`
-from a host shell in `~/projects/blog` (the same working tree the
-container mounts) and open <http://127.0.0.1:1111/>. The host needs the
-pinned Zola, 0.23.6; `test_zola_version_matches_local` fails otherwise.
-Agents in the container check their work with `zola build` and
-`scripts/check` instead.
+can, preview on the host, outside the container, in your host clone
+`~/src/blog`, never in `~/projects/blog` (the working tree the container
+can write; see AGENTS.md, Git, "jef's host clone"). For a branch an agent
+pushed, fetch it there first:
+
+```text
+git fetch origin
+git switch <branch>          # e.g. agent/<desc> or post/<slug>
+zola serve --drafts
+```
+
+and open <http://127.0.0.1:1111/>. The host needs the pinned Zola, 0.23.6;
+`test_zola_version_matches_local` fails otherwise. Agents in the container
+check their work with `zola build` and `scripts/check` instead.
 
 ### Remote authoring over SSH
 

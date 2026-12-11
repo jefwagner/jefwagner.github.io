@@ -163,9 +163,10 @@ ideas, triaged in planning), `changelog.md` (dated history, written by
 
 ## Containment
 
-**Work inside the devcontainer** (`devcontainer up --workspace-folder .`,
-then `devcontainer exec --workspace-folder . pi`, or `… claude`; the first
-Claude session asks jef to sign in once). The properties below are
+**Work inside the devcontainer** (`agentkit up` in the repo, then
+`agentkit shell -- pi` or `agentkit shell -- claude`; the first Claude
+session asks jef to sign in once). A plain `devcontainer up` refuses to
+start it. The properties below are
 enforced by the container, not promised by this file: a session on the host
 has the personal SSH key and defeats all of it. If a session is running
 outside the container, say so before doing anything else.
@@ -242,6 +243,14 @@ stop and say so.
   line, blank line, then a body.
 - Never commit unless asked in that same turn. No history rewriting:
   merges and new commits only, never force-push.
+- **jef's host clone.** On the host, jef does his own git and test
+  work in a separate clone, `~/src/blog`, never in this working
+  tree (`~/projects/blog`), which the container can write. Agent
+  work reaches his clone only as a pushed branch he has reviewed.
+  So nothing in `.git/` here (hooks, config) ever runs on the host,
+  and a change is "done" when it is pushed, not when it is in this
+  working tree. Why: agent-kit's `SECURITY.md`, "jef's host
+  practice".
 
 ## Wiki
 

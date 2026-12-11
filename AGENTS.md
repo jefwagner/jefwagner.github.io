@@ -26,8 +26,10 @@ to `main`, which takes changes only through a PR. First post
 policy is its own page, `/ai-policy/`, linked from the site footer. The hero
 is the moonbase day/night banner, credited in the footer (`hero_credit`).
 The repo lives at `~/projects/blog`; agents (pi and Claude Code) work in a
-devcontainer rendered by `agentkit` from `agentkit.toml` since 2026-12-07.
-It publishes no port yet, so previews run on the host. Next: new posts,
+devcontainer rendered by `agentkit` from `agentkit.toml`, started with
+`agentkit up` and entered with `agentkit shell`. jef's own host work is in
+a separate clone, `~/src/blog`. The container publishes no port yet, so
+previews run on the host, from that clone. Next: new posts,
 following `notes/post-workflow.md`; open items are in `backlog.md`.
 
 ## Writing rule (prose is jef's)
@@ -85,6 +87,9 @@ following `notes/post-workflow.md`; open items are in `backlog.md`.
 - `notes/migration-2026-12.md` — the agentkit migration: in-container
   check results, what agent-base provides, and the port-publishing ask
   for agent-kit.
+- `notes/rerender-2026-12-11.md` — the re-render for `agentkit up` and
+  the installed kit: the diff, the `github_repo` stop, and the
+  in-container checks.
 - `planning/` — handoff docs for work done in other repos (flint docs, the
   hero-image lab experiment). Historical: they name the old clone path
   `~/github-pages`; the repo is now `~/projects/blog`.

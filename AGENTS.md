@@ -26,8 +26,10 @@ to `main`, which takes changes only through a PR. First post
 policy is its own page, `/ai-policy/`, linked from the site footer. The hero
 is the moonbase day/night banner, credited in the footer (`hero_credit`).
 The repo lives at `~/projects/blog`; agents (pi and Claude Code) work in a
-devcontainer rendered by `agentkit` from `agentkit.toml` since 2026-12-07.
-It publishes no port yet, so previews run on the host. Next: new posts,
+devcontainer rendered by `agentkit` from `agentkit.toml`, started with
+`agentkit up` and entered with `agentkit shell`. jef's own host work is in
+a separate clone, `~/src/blog`. The container publishes no port yet, so
+previews run on the host, from that clone. Next: new posts,
 following `notes/post-workflow.md`; open items are in `backlog.md`.
 
 ## Writing rule (prose is jef's)
@@ -85,6 +87,9 @@ following `notes/post-workflow.md`; open items are in `backlog.md`.
 - `notes/migration-2026-12.md` — the agentkit migration: in-container
   check results, what agent-base provides, and the port-publishing ask
   for agent-kit.
+- `notes/rerender-2026-12-11.md` — the re-render for `agentkit up` and
+  the installed kit: the diff, the `github_repo` stop, and the
+  in-container checks.
 - `planning/` — handoff docs for work done in other repos (flint docs, the
   hero-image lab experiment). Historical: they name the old clone path
   `~/github-pages`; the repo is now `~/projects/blog`.
@@ -163,9 +168,10 @@ ideas, triaged in planning), `changelog.md` (dated history, written by
 
 ## Containment
 
-**Work inside the devcontainer** (`devcontainer up --workspace-folder .`,
-then `devcontainer exec --workspace-folder . pi`, or `… claude`; the first
-Claude session asks jef to sign in once). The properties below are
+**Work inside the devcontainer** (`agentkit up` in the repo, then
+`agentkit shell -- pi` or `agentkit shell -- claude`; the first Claude
+session asks jef to sign in once). A plain `devcontainer up` refuses to
+start it. The properties below are
 enforced by the container, not promised by this file: a session on the host
 has the personal SSH key and defeats all of it. If a session is running
 outside the container, say so before doing anything else.
@@ -242,6 +248,14 @@ stop and say so.
   line, blank line, then a body.
 - Never commit unless asked in that same turn. No history rewriting:
   merges and new commits only, never force-push.
+- **jef's host clone.** On the host, jef does his own git and test
+  work in a separate clone, `~/src/blog`, never in this working
+  tree (`~/projects/blog`), which the container can write. Agent
+  work reaches his clone only as a pushed branch he has reviewed.
+  So nothing in `.git/` here (hooks, config) ever runs on the host,
+  and a change is "done" when it is pushed, not when it is in this
+  working tree. Why: agent-kit's `SECURITY.md`, "jef's host
+  practice".
 
 ## Wiki
 

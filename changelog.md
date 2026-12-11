@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-11: re-rendered for `agentkit up` and the installed kit
+
+blog's container now starts with `agentkit up` and is entered with
+`agentkit shell`, on the kit agent-kit installs at
+`~/.local/share/agent-kit/`, not its working tree (control's re-render
+wave, repo 2 of 6).
+
+- Render (kit `e6c0317`): instructions and skills mounted from the
+  installed kit, `SHELL=/bin/bash`, a guard that refuses a plain
+  `devcontainer up`, and the askpass comment naming the PAT's real scope.
+- The first render named the scope `jefwagner/blog`, built from the
+  toml's `name`. That stopped the wave: agent-kit added `github_repo`,
+  control amended the brief, and `agentkit.toml` now sets
+  `github_repo = "jefwagner/jefwagner.github.io"`.
+- `AGENTS.md`: start-up instructions use `agentkit`, and the Git section
+  says jef works on the host in a separate clone, `~/src/blog`, never in
+  this working tree. `notes/post-workflow.md` previews from that clone.
+- In-container checks all pass (`notes/rerender-2026-12-11.md`).
+- Brief: brief-2026-12-11-rerender-wave.md.
+
 ## 2026-12-07: agent container rendered by agentkit
 
 The agent devcontainer is no longer hand-written: `agentkit render`

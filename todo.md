@@ -1,5 +1,5 @@
 # todo
 
-Empty. Last chunk: agent container rendered by agentkit (control's
-brief-2026-12-06-migrate-hand-moved), closed 2026-12-07 (see
+Empty. Last chunk: re-render for `agentkit up` and the installed kit
+(control's brief-2026-12-11-rerender-wave), closed 2026-12-11 (see
 `changelog.md`).

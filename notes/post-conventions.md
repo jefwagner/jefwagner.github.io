@@ -107,3 +107,13 @@ export default function mount(el) { /* build the figure inside el */ }
 
 Every fenced block needs a known language (`error_on_missing_language`);
 a typo fails the build. Use `text` for plain text.
+
+## Reviewing a post
+
+- Review notes for a post go in `<name>-comments.md` next to it, e.g.
+  `content/posts/<slug>/index-comments.md` (the AGENTS.md writing rule).
+  `ignored_content = ["*-comments.md"]` in `config.toml` keeps them out of
+  the build: without it Zola fails on their missing front matter.
+- **Spaced hyphens are deliberate.** jef writes parentheticals as
+  ` - ` (space, hyphen, space), never em dashes, partly as a sign the
+  prose is his and not an AI's. Don't flag them or "fix" them to dashes.

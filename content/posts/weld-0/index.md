@@ -126,10 +126,10 @@ q''_S = \frac{3\eta P}{\pi r_b^2}
 \exp\left(-\frac{3(x^2 + y^2)}{r_b^2}\right),
 ```
 with just 3 parameters, `$P$` the nominal input power, `$\eta$` the thermal efficiency
-or fraction of power absorbed by the workpiece, and `$r_b$` the radius of the
-Gaussian. More complicated heat sources have more parameters that are often filled in by
-comparing to experimental 'cut-and-etch' macrographs of the weld. Since we're
-trying to start with the simplest model, we will start with the Gaussian and add 
+or fraction of power absorbed by the workpiece, and `$r_b$` the radius holding
+~95% of the power. More complicated heat sources have more parameters that are often
+filled in by comparing to experimental 'cut-and-etch' macrographs of the weld. Since
+we're trying to start with the simplest model, we will start with the Gaussian and add 
 complication later.
 
 Finally we come to building our numerical simulation. Again, focusing on the 
@@ -137,15 +137,14 @@ simplest 'spherical cow' system, we will be modeling a simple 'bead on plate', w
 material will be treated as a semi-infinite plate (positive `$z$` into the plate), which
 allows us to ignore boundary conditions on the backside of the weld. The simulation with
 all simplifications will be solving the steady state problem (`$\partial h / \partial t =
-0$`) with no volumetric source term (`$Q_S = 0$`) and explicit heat loss and boundary
-source terms
+0$`) with no volumetric source term (`$Q_S = 0$`)
 ```math
-- v \frac{\partial h(T)}{\partial y} = 
+- \rho(T) v \frac{\partial h(T)}{\partial y} = 
 \nabla \cdot \big( k(T) \nabla T\big),
 ```
 and explicit heat loss and boundary source terms
 ```math
-- k(T) \frac{\partial T}{\partial z} = 
+k(T) \frac{\partial T}{\partial z} = 
 h^{\text{eff}}_c(T-T_{\text{env}})
 - \frac{3\eta P}{\pi r_b^2}\exp\left(-\frac{3(x^2 + y^2)}{r_b^2}\right).
 ```
@@ -157,9 +156,10 @@ other unknown parameters.
 
 To start we'll model autogenous TIG welding (more technically called Gas Tungsten Arc
 Welding or GTAW) at ~12V and 150A for a nominal power of `$P = 1800\,\mathrm{W}$`, with
-a typical TIG efficiency of `$\eta=0.7$`, and an arc radius of `$r_b = 3\,
-\mathrm{mm}$`. For the boundary condition we'll model the heat loss using an effective
-lumped constant of `$h^{\text{eff}}_c = 25\,\mathrm{W/(m^2\,K)}$`.
+a typical TIG efficiency of `$\eta=0.7$`, and an arc radius of `$r_b = 4\,
+\mathrm{mm}$`, and a travel speed of `$v=2\,\mathrm{mm}/\mathrm{s}$`. For the boundary
+condition we'll model the heat loss using an effective lumped constant of
+`$h^{\text{eff}}_c = 25\,\mathrm{W/(m^2\,K)}$`.
 
 For the material properties, we'll make our life easy to start out by choosing to model
 AISI 1018 steel for the material. This is a very well-studied material, and its material
@@ -168,6 +168,7 @@ including:
 * `$c_p(T)$` the specific heat capacity of the material
 * `$\rho(T)$` the density of the material
 * `$k(T)$` the thermal conductivity of the material
+* `$L_f$` the latent heat of fusion of the material
 * `$T_s$` the solidus temperature of the material
 * `$T_l$` the liquidus temperature of the material
 

@@ -1,7 +1,7 @@
 +++
-title = "Physically Modeling Welding: Level 0"
+title = "Physically Modeling Welding: Level 0 - the spherical cow"
 date = 2026-12-17
-description = "TODO: jef writes this"
+description = "Spherical cow model for welding"
 draft = true
 
 [extra]
@@ -48,9 +48,9 @@ Next simplifications for Level 0:
 * Ignore thermal expansion (see note)
 * Ignore fluid flow
 
-Using these next simplifications we can now model the process using the heat equation to
-model the energy flow in the workpiece and treating the torch as a simple heat source. 
-The full equation is written
+Using these next simplifications we can now model the process using the heat equation
+to track the energy flow in the workpiece and treating the torch as a simple heat
+source. The full equation is written
 ```math
 \rho(T)\left(\frac{\partial h(T)}{\partial t}
 - v \frac{\partial h(T)}{\partial y}\right) = 
@@ -65,6 +65,7 @@ where
 |--------|------------------|-------|
 | `$x$`, `$y$`, `$z$` | Independent variables describing position in the torch frame | `$\mathrm{m}$` |
 | `$t$` | Independent variable describing time in the torch frame | `$\mathrm{s}$` |
+| `$\mathbf{n}$` | Outward facing normal vector | unitless |
 | `$T$` | Temperature: the unknown dependent variable, as a function of the independent variables | `$\mathrm{K}$` |
 | `$v$` | Speed of the workpiece, moving in the `$-y$` direction in the torch frame | `$\mathrm{m/s}$` |
 | `$\rho(T)$` | Material density | `$\mathrm{kg/m^3}$` |
@@ -83,10 +84,11 @@ instead of a steady state solution.
 **Note**: If we properly treated thermal expansion, we would have to use the continuity
 equation for material flow combined with the heat equation to give the
 heat-advection equation whose left-hand side simplifies to `$\rho(T) ( \mathbf{u} \cdot
-\nabla h(T) + \partial h(T)/ \partial t)$` that factors out the temperature dependent 
-density. Keeping the explicit temperature dependence does lead to breaking mass
-conservation, but the error is only a few percent. Keeping the explicit dependence also
-makes it easier to include as we add back complications later.
+\nabla h(T) + \partial h(T)/ \partial t)$`, where `$\mathbf{u}$` is the local material
+flow velocity, that factors out the temperature dependent density. Keeping the explicit
+temperature dependence does lead to breaking mass conservation, but the error is only a
+few percent. Keeping the explicit dependence also makes it easier to include as we add
+back complications later.
 
 The material specific enthalpy is used both to capture the physics of the material
 heating up using the specific heat capacity `$c_p(T)$`, but also the melt using the latent
@@ -112,7 +114,7 @@ q''_{\text{loss}}(T) = h^{\text{eff}}_c(T-T_{\text{env}}),
 where `$h^{\text{eff}}_c$` is the effective convective heat transfer coefficient (there
 is unfortunately notational overlap where `$h$` is both specific enthalpy and heat
 transfer coefficient, but I want to stick to standard notations so the subscript will
-have to be used tell it apart) and `$T_{\text{env}}$` is the temperature of the
+have to be used to tell it apart) and `$T_{\text{env}}$` is the temperature of the
 environment.
 
 For the final step before we can assemble and run the simulation, let's talk about the
@@ -120,49 +122,49 @@ heat source. There are several models that can be used, and they differ in how m
 parameters they have and in how well they can model the physics. The simplest is a
 surface heating in a Gaussian profile 
 ```math
-q''_S = \frac{\eta P}{2\pi \sigma}
-\exp\left(-tfrac{x^2 + y^2}{2\sigma^2}\right),
+q''_S = \frac{3\eta P}{\pi r_b^2}
+\exp\left(-\frac{3(x^2 + y^2)}{r_b^2}\right),
 ```
-with just 3 parameters, `$P$` the nomial input power, `$\eta$` the thermal efficiency or
-percentage of power absorbed by the workpiece, and `$\sigma` the radius of the Gaussian.
-More complicated heat sources have more parameters and that are often filled in by
-comparing to experiemental 'cut-and-etch' macrographs of the weld. Since we're with 
+with just 3 parameters, `$P$` the nominal input power, `$\eta$` the thermal efficiency
+or fraction of power absorbed by the workpiece, and `$r_b$` the radius of the
+Gaussian. More complicated heat sources have more parameters that are often filled in by
+comparing to experimental 'cut-and-etch' macrographs of the weld. Since we're
 trying to start with the simplest model, we will start with the Gaussian and add 
 complication later.
 
-Finally we come to the building our numerical simulation. Again, focusing on the 
+Finally we come to building our numerical simulation. Again, focusing on the 
 simplest 'spherical cow' system, we will be modeling a simple 'bead on plate', where the
 material will be treated as a semi-infinite plate (positive `$z$` into the plate), which
 allows us to ignore boundary conditions on the backside of the weld. The simulation with
-all simplifictions will be solving the steady state problem (`$\partial h / \partial t =
+all simplifications will be solving the steady state problem (`$\partial h / \partial t =
 0$`) with no volumetric source term (`$Q_S = 0$`) and explicit heat loss and boundary
 source terms
 ```math
-- v \frac{\partial h(T)}{\partial y}\right) = 
+- v \frac{\partial h(T)}{\partial y} = 
 \nabla \cdot \big( k(T) \nabla T\big),
 ```
 and explicit heat loss and boundary source terms
 ```math
 - k(T) \frac{\partial T}{\partial z} = 
-h^{\text{eff}}_c(T-T_{\text{env}}),
-- \frac{\eta P}{2\pi \sigma}\exp\left(-\frac{x^2 + y^2}{2\sigma^2}\right).
+h^{\text{eff}}_c(T-T_{\text{env}})
+- \frac{3\eta P}{\pi r_b^2}\exp\left(-\frac{3(x^2 + y^2)}{r_b^2}\right).
 ```
 
-This is an ellipical boundary value problem, and we will use Galerkin method on a finite
-discritization of the workpiece to solve for the unknown temperature profile
+This is an elliptic boundary value problem, and we will use Galerkin method on a finite
+discretization of the workpiece to solve for the unknown temperature profile
 `$T(x,y,z)$`. We now need to find or estimate values for all the material properties or
 other unknown parameters.
 
-To start we'll model autogenous TIG welding (more techincally called Gas Tungsten Arc
-Welding or GTAW) at ~12V and 150A for a nominal power or `$P=1800W$`, with a typical TIG
-efficiency of `$\eta=0.7$`, and an arc radius of `$\sigma=3mm$`. For the boundary
-condition we'll model the heat loss using an effective lumped constant of 
-`$h^{\text{eff}}_c=25 W/(m^2\cdotK)$`.
+To start we'll model autogenous TIG welding (more technically called Gas Tungsten Arc
+Welding or GTAW) at ~12V and 150A for a nominal power of `$P = 1800\,\mathrm{W}$`, with
+a typical TIG efficiency of `$\eta=0.7$`, and an arc radius of `$r_b = 3\,
+\mathrm{mm}$`. For the boundary condition we'll model the heat loss using an effective
+lumped constant of `$h^{\text{eff}}_c = 25\,\mathrm{W/(m^2\,K)}$`.
 
-For the material properties, we'll make our life easy to start our by choosing to model
-AISI 1018 steel for the material. This is a very well studied material with and 
-readily available material properties are easy to look up over the range of temperatures
-in our simulation including:
+For the material properties, we'll make our life easy to start out by choosing to model
+AISI 1018 steel for the material. This is a very well-studied material, and its material
+properties are easy to look up over the range of temperatures in our simulation
+including:
 * `$c_p(T)$` the specific heat capacity of the material
 * `$\rho(T)$` the density of the material
 * `$k(T)$` the thermal conductivity of the material
@@ -170,7 +172,6 @@ in our simulation including:
 * `$T_l$` the liquidus temperature of the material
 
 TODO: 
-* Summary goal: do FEM simulation to get temperature field in material
-* Introduce material property curves for AISI 1018 steel
+* Show material properties plots (if necessary)
 * Show results
 

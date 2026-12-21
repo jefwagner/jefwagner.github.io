@@ -786,6 +786,33 @@ class BadLanguageSite(unittest.TestCase):
                                 "build with unknown language should fail")
 
 
+class CommentsFileSite(unittest.TestCase):
+    """Review comments (`*-comments.md`, no front matter) sit next to a post.
+
+    config.toml's ignored_content must keep them out: otherwise Zola fails
+    on the missing front matter, or would publish them.
+    """
+
+    MARKER = "review-comment-marker-7f3a"
+
+    def test_comments_file_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            post = '+++\ntitle = "rc"\ndate = 2026-01-01\n+++\nBody.\n'
+            site = make_fixture_site(root, {
+                "rc/index.md": post,
+                "rc/index-comments.md": f"# Review\n\n{self.MARKER}\n",
+            })
+            out = root / "public"
+            result = build(site, out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((out / "posts" / "rc" / "index.html").exists())
+            leaked = [p.relative_to(out) for p in out.rglob("*")
+                      if p.is_file() and ("comments" in p.name
+                          or self.MARKER.encode() in p.read_bytes())]
+            self.assertEqual(leaked, [], "comments file reached the build")
+
+
 WORKFLOW = REPO / ".github" / "workflows" / "site.yml"
 
 

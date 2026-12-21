@@ -3,6 +3,9 @@ title = "Jef Wagner"
 compile_sass = false
 build_search_index = false
 generate_feeds = false
+# Review notes kept next to a post (AGENTS.md writing rule) are not pages:
+# skip them, or Zola fails on their missing front matter.
+ignored_content = ["*-comments.md"]
 
 [markdown.highlighting]
 # An unknown code-fence language fails the build instead of rendering plain.

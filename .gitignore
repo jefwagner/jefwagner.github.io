@@ -9,3 +9,6 @@ __pycache__/
 
 # hero image work: raw generations, previews, OpenRouter cost log
 /hero-work/
+
+# Unsupervised-run worktrees
+/worktree/

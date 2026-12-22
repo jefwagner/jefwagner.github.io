@@ -20,6 +20,7 @@ notes/weld-0-simulation.md records the results.
 import itertools
 import json
 import sys
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -110,31 +111,40 @@ def melt():
          liquidus_as_base=s.pool(sol))
 
 
-def sweep():
-    """Pool outline (half, top surface) and peak T; warm-started in P."""
-    runs, me = [], s.make_mesh(0.8)
+def sweep_group(group):
+    """All powers for one (r_b, v), each warm-started from the last."""
+    rb, v = group
+    s.SetNumThreads(1)
+    runs, last, me = [], None, s.make_mesh(0.8)
     xs, ys = np.arange(0, 12.01, 0.1), np.arange(-25, 9.01, 0.25)
     zs = np.arange(0, 9.01, 0.1)
-    for rb, v in itertools.product((3e-3, 4e-3, 5e-3), (1e-3, 2e-3, 4e-3)):
-        last = None
-        for P in (1200.0, 1500.0, 1800.0, 2100.0, 2400.0):
-            sol = s.solve(me, s.Params(P=P, v=v, rb=rb), widths=(25, 0),
-                          start=last, log=lambda *a, **k: None)
-            last = sol.T
-            top = sol.at(xs[:, None], ys[None], 0)
-            side = sol.at(0, ys[None], zs[:, None])
-            half = [float(np.interp(-m.T_L, -top[:, i], xs))
-                    if top[0, i] > m.T_L else 0.0 for i in range(len(ys))]
-            deep = [float(np.interp(-m.T_L, -side[:, i], zs))
-                    if side[0, i] > m.T_L else 0.0 for i in range(len(ys))]
-            runs.append(dict(P=P, v=v, rb=rb, **s.pool(sol),
-                             balance_error=sol.info["balance_W"]["error"],
-                             half=np.round(half, 2).tolist(),
-                             deep=np.round(deep, 2).tolist()))
-            print(P, v, rb, {k: round(runs[-1][k], 2) for k in
-                             ("peak", "width", "depth", "length")},
-                  round(sol.info["seconds"]), flush=True)
-    save("sweep", ys=ys.tolist(), runs=runs)
+    for P in (1200.0, 1500.0, 1800.0, 2100.0, 2400.0):
+        sol = s.solve(me, s.Params(P=P, v=v, rb=rb), widths=(25, 0),
+                      start=last, log=lambda *a, **k: None)
+        last = sol.T
+        top = sol.at(xs[:, None], ys[None], 0)
+        side = sol.at(0, ys[None], zs[:, None])
+        half = [float(np.interp(-m.T_L, -top[:, i], xs))
+                if top[0, i] > m.T_L else 0.0 for i in range(len(ys))]
+        deep = [float(np.interp(-m.T_L, -side[:, i], zs))
+                if side[0, i] > m.T_L else 0.0 for i in range(len(ys))]
+        runs.append(dict(P=P, v=v, rb=rb, **s.pool(sol),
+                         balance_error=sol.info["balance_W"]["error"],
+                         seconds=sol.info["seconds"], y0=ys[0], dy=0.25,
+                         half=np.round(half, 2).tolist(),
+                         deep=np.round(deep, 2).tolist()))
+        print(P, v, rb, {k: round(runs[-1][k], 2) for k in
+                         ("peak", "width", "depth", "length")},
+              round(sol.info["seconds"]), flush=True)
+    return runs
+
+
+def sweep():
+    """Pool outlines and peak T over P, v and r_b, three groups at a time."""
+    groups = list(itertools.product((3e-3, 4e-3, 5e-3), (1e-3, 2e-3, 4e-3)))
+    with get_context("spawn").Pool(3) as pool:
+        runs = sum(pool.map(sweep_group, groups, chunksize=1), [])
+    save("sweep", runs=runs)
 
 
 if __name__ == "__main__":

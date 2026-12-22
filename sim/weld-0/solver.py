@@ -139,15 +139,16 @@ def solve(mesh, p=Params(), order=2, widths=(80, 25, 8, 0), tol=1e-7,
 
     free = np.array(list(V.FreeDofs()))
 
-    def linear_solve(mat, rhs, precond, rtol=1e-9):
+    def linear_solve(mat, rhs, precond, rtol=1e-5):
         """GMRES, preconditioned by a Cholesky factor of the diffusion part.
 
         NGSolve's Cholesky must not be applied to the whole matrix: it is
         nonsymmetric, and the result is silently wrong. The true residual is
-        checked here because GMRES reports the preconditioned one.
+        checked here because GMRES reports the preconditioned one. It may be
+        loose: Newton converges on the nonlinear residual, computed afresh.
         """
         sol = GMRes(mat, rhs, pre=precond,
-                    maxsteps=400, tol=1e-12, printrates=False)
+                    maxsteps=400, tol=1e-8, printrates=False)
         out = rhs.CreateVector()
         out.data = sol
         check = rhs.CreateVector()

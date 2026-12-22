@@ -69,7 +69,7 @@ def sweep():
     keep = ("P", "v", "rb", "peak", "width", "depth", "length", "half", "deep")
     runs = [{k: (round(r[k], 3) if isinstance(r[k], float) and k not in ("v", "rb")
                  else r[k]) for k in keep} for r in d["runs"]]
-    dump("weld-sweep.json", dict(y0=d["ys"][0], dy=d["ys"][1] - d["ys"][0],
+    dump("weld-sweep.json", dict(y0=d["runs"][0]["y0"], dy=d["runs"][0]["dy"],
                                  T_L=round(float(m.T_L), 1), runs=runs))
 
 

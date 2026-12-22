@@ -30,7 +30,11 @@ at a time.
 <img src="four-phases.svg" alt="Arc weld cross-section: tungsten electrode, nozzle, arc plasma, shielding gas, air, liquid melt pool, solid plate">
 <img src="level-0.svg" alt="Level 0: solid plate, liquid melt pool, Gaussian heat flux">
 </div>
-<figcaption>TODO: jef writes this</figcaption>
+<figcaption>
+    Diagram showing the components in typical tungsten arc weldig. In our level 0 model
+    the energy input will be modeled as a Gaussian with a known radius as shown in the
+    right hand diagram.
+</figcaption>
 </figure>
 
 Let's start with a description of the setup of the welding process to model: The workpiece
@@ -170,9 +174,11 @@ condition we'll model the heat loss using an effective lumped constant of
 `$h^{\text{eff}}_c = 25\,\mathrm{W/(m^2\,K)}$`.
 
 For the material properties, we'll make our life easy to start out by choosing to model
-AISI 1018 steel for the material. This is a very well-studied material, and its material
-properties are easy to look up over the range of temperatures in our simulation
-including:
+AISI 1018 steel for the material. This is a very well-studied (and often simulated)
+material. Although no single source list the values over the entire temperature ranged
+needed for the simulation, pairing and matching sources can give use values for the
+following quantites:
+
 * `$c_p(T)$` the specific heat capacity of the material
 * `$\rho(T)$` the density of the material
 * `$k(T)$` the thermal conductivity of the material
@@ -180,13 +186,28 @@ including:
 * `$T_s$` the solidus temperature of the material
 * `$T_l$` the liquidus temperature of the material
 
-TODO: 
-* Show material properties plots (if necessary)
-* Show results
+Combining data from a few sources we can construct plots for the thermal conductivity
+`$k(T)$`, the density `$\rho(T)$`, and heat capacity `$c_p(T)$`, and integrating the
+heat capacity using the latent heat of fusion `$L_f$` we can also construct a plot of
+the specific enthalpy `$h(T)$`. Also note that we could not find data for the thermal
+conductivity and density above 2000 `$\mathrm{K}$`, so the simulations simply held fixed
+constants from that point on.
 
 {{ <widget src="properties.js" height={520} /> }}
 
-TODO: jef writes this
+In all plots the vertical yellow bar shows the melt-zone between the solidus and
+liquidus temperatures. The most interseting feature that I found in these plots is the
+spike in heat capacity around 1000 `$\mathrm{K}$` and the associated discontinuities in
+the other quantites. This is due to the two phase transitions; the magnetic (Curie)
+phase transtion as the steel loses its ferro-magnetic nature, and the structural 
+(Ferrite-to-Austenite) transition where the crystalline structure of the material itself
+changes. Note that the similar spike that _should_ be present in the heat capacity for
+the melting transition is NOT captured in this and is instead captured in the extra
+latenent heat of fusion term we added to the specific enthalpy relationship.
+
+TODO: 
+* Show material properties plots (if necessary)
+* Show results
 
 {{ <widget src="cutaway.js" height={600} /> }}
 

@@ -9,3 +9,9 @@ __pycache__/
 
 # hero image work: raw generations, previews, OpenRouter cost log
 /hero-work/
+
+# Unsupervised-run worktrees
+/worktree/
+
+# weld-0 simulation output (sim/weld-0/run.py)
+/sim/weld-0/out/

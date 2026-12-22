@@ -7,6 +7,10 @@ generate_feeds = false
 # skip them, or Zola fails on their missing front matter.
 ignored_content = ["*-comments.md"]
 
+[markdown]
+# Footnotes ([^name]) collect at the end of the post, with links back.
+bottom_footnotes = true
+
 [markdown.highlighting]
 # An unknown code-fence language fails the build instead of rendering plain.
 error_on_missing_language = true

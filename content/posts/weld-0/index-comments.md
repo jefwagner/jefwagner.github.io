@@ -9,46 +9,42 @@ not flagged (`notes/post-conventions.md`).
 
 ## Open
 
-From the simulation run of 2026-12-22 (`notes/weld-0-simulation.md`,
-`notes/weld-0-materials.md`). Every figure has a `TODO: jef writes this`
-caption waiting.
+Third review, 2026-12-22. Numbers are from `notes/weld-0-simulation.md`,
+`notes/weld-0-materials.md` and the figure data.
 
-### Results (still to write)
+### Numerical method
 
-- **The model runs far above boiling:** the peak is 4110 K and iron boils at
-  3133 K. The purple patch in the figures is that region. It follows
-  from ignoring fluid flow and evaporation, so the post needs to say so.
-- Pool: 6.6 mm wide, 2.1 mm deep, 7.3 mm long.
-- In the animation the dots go straight through the pool at `v`, because
-  Level 0 has no fluid flow. Readers may take that for real pool motion.
-- The figures are all at the end of the post for now; move them where the
-  text wants them.
+- **Two footnotes to add** (jef wants these in, placement was the question):
+  - *Other faces:* on the sentence giving the box size ("The problem was
+    discretized on a box…"). Facts: upstream face fixed at `T_env`; no
+    conductive flux through the symmetry plane, far side, bottom and
+    downstream face; heat leaves downstream only by being carried out with
+    the metal. A box 1.4 times larger changed the pool size by 0.03% or less.
+  - *Nonlinear:* on "This is an elliptic boundary value problem…". Facts:
+    `k`, `ρ` and `h` depend on the unknown `T`; solved with Newton's method,
+    starting from a constant-property solution and sharpening the property
+    curves in stages, in about 10 steps.
+- `T_env` (293 K) still has no value. It fits beside `h_c^eff` in the
+  parameter paragraph.
+- Optional: name the package (NGSolve).
 
-### Parameters ("To start we'll model autogenous TIG welding…")
+### Results
 
-- No value for `T_env`; the simulation uses 293 K.
-- Optional: surface losses come out at 20 W of the 1260 W absorbed (1.6%),
-  so the low `h_c^eff` hardly matters. One sentence would close the gap for
-  expert readers.
+- **Tighter arc, narrower pool** is true at the default settings but not
+  everywhere. Going from 5 to 3 mm, the pool gets deeper in all 15
+  power/speed combinations but wider in 4 of them (1200 W at every speed,
+  1500 W at 4 mm/s).
+- **Equal energy per length:** the statement is right, but no reason is given.
+  Slower travel gives the heat more time to spread into the plate.
+- "In the next section" near the end: the next post?
 
-### Material properties ("For the material properties…")
+### Material properties
 
-- "Easy to look up over the range of temperatures in our simulation" is not
-  what the search found. No source covered 1018 up to melting. The curves
-  join four sources, some for generic carbon steel or pure iron, and `k`
-  and `ρ` are held constant above 2000 K.
-- The solidus (1745 K) is for A36, not 1018. A much lower melting range
-  changes the pool size by only 2-5%.
-
-### Numerical method ("This is an elliptic boundary value problem…")
-
-- Package (NGSolve), domain size and far-field conditions are not in the
-  post yet; the simulation notes have them. No stabilization was needed:
-  the element Péclet number stays below 1.
-- **What is conserved:** with `ρ(T)` outside the derivative, the advected
-  quantity is `∫ρ dh`, not `ρh`. The simulation balances energy with
-  `∫ρ dh`, and that is exact for the equation as written. Worth a line in the
-  thermal-expansion note if you discuss energy balance.
+- The dotted parts of the curves (extrapolated or held constant) are not
+  explained.
+- Some curves are for generic carbon steel or pure iron, and the solidus is
+  for A36, not 1018. The references are listed, but nothing in the text
+  points to them or says which source gave which property.
 
 ## Resolved
 
@@ -94,3 +90,21 @@ caption waiting.
   settled in `sim/weld-0/solver.py` (2026-12-22).
 - Material curves: sourced, with ranges and gaps, in
   `notes/weld-0-materials.md`.
+- Figures are placed in the text, and the first caption is written.
+- Surface losses: the footnote gives 20 W of 1260 W.
+- "Easy to look up" replaced: the text says no single source covers the range
+  and that `k` and `ρ` are held constant above 2000 K.
+- The conserved quantity `G = ∫ρ dh` is explained.
+- The three "Note" paragraphs are now footnotes.
+- Explorer speeds (1, 2, 4 mm/s) and the sign of `y` in the domain: fixed.
+- Boiling: the peak (4110 K) and iron's boiling point are given, TIG is noted
+  as untypical, and missing fluid flow is named as the cause.
+- The macrograph is described as the maximum temperature reached.
+- The explorer text now has takeaways, not only instructions.
+- Pool width and length: left out on purpose (jef, 2026-12-22).
+- Purple region, heat-affected zone and tracer dots: explained.
+- Penetration: now an expectation to be tested against measurements.
+- "Such a macrograph": reintroduced. "Discontinuities": now changes in slope.
+- Explorer: the equal-energy statement now matches the runs.
+- Solver validation, unknown count and an ending are in the text.
+- References added from `notes/weld-0-materials.md`.

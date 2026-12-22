@@ -9,42 +9,16 @@ not flagged (`notes/post-conventions.md`).
 
 ## Open
 
-Third review, 2026-12-22. Numbers are from `notes/weld-0-simulation.md`,
-`notes/weld-0-materials.md` and the figure data.
+Fifth review, 2026-12-22: nothing left that has to change before publishing.
 
-### Numerical method
+### Optional
 
-- **Two footnotes to add** (jef wants these in, placement was the question):
-  - *Other faces:* on the sentence giving the box size ("The problem was
-    discretized on a box…"). Facts: upstream face fixed at `T_env`; no
-    conductive flux through the symmetry plane, far side, bottom and
-    downstream face; heat leaves downstream only by being carried out with
-    the metal. A box 1.4 times larger changed the pool size by 0.03% or less.
-  - *Nonlinear:* on "This is an elliptic boundary value problem…". Facts:
-    `k`, `ρ` and `h` depend on the unknown `T`; solved with Newton's method,
-    starting from a constant-property solution and sharpening the property
-    curves in stages, in about 10 steps.
-- `T_env` (293 K) still has no value. It fits beside `h_c^eff` in the
-  parameter paragraph.
-- Optional: name the package (NGSolve).
-
-### Results
-
-- **Tighter arc, narrower pool** is true at the default settings but not
-  everywhere. Going from 5 to 3 mm, the pool gets deeper in all 15
-  power/speed combinations but wider in 4 of them (1200 W at every speed,
-  1500 W at 4 mm/s).
-- **Equal energy per length:** the statement is right, but no reason is given.
-  Slower travel gives the heat more time to spread into the plate.
-- "In the next section" near the end: the next post?
-
-### Material properties
-
-- The dotted parts of the curves (extrapolated or held constant) are not
-  explained.
-- Some curves are for generic carbon steel or pure iron, and the solidus is
-  for A36, not 1018. The references are listed, but nothing in the text
-  points to them or says which source gave which property.
+- The dotted parts of the property curves are not tied to the text. They mark
+  the constants above 2000 K, and also extrapolated `c_p` (1665 K to the
+  solidus, and above boiling, where `h` is extrapolated too).
+- Explorer: "more time to diffuse more" repeats itself. For the aluminum
+  remark, the controlling property is strictly the thermal diffusivity
+  `k/(ρ c_p)`, not `k` alone.
 
 ## Resolved
 
@@ -108,3 +82,13 @@ Third review, 2026-12-22. Numbers are from `notes/weld-0-simulation.md`,
 - Explorer: the equal-energy statement now matches the runs.
 - Solver validation, unknown count and an ending are in the text.
 - References added from `notes/weld-0-materials.md`.
+- `T_env` = 293 K, Newton's method and the other faces' conditions: added.
+- Data for other materials (A36, carbon steel, iron): in a footnote that
+  points to the references.
+- Explorer: the equal-energy result is explained, and "in most cases" added
+  for the width. The aluminum remark agrees with a constant-property check.
+- "In the next section" is now the next post.
+- Boundary-conditions footnote: the downstream edge is `y = -100 mm`, and no
+  heat is *conducted* out there; the metal carries it out.
+- Nonlinearity: now explained by the properties depending on `T`, with `k(T)`
+  named.

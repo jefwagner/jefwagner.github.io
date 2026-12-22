@@ -161,17 +161,19 @@ h^{\text{eff}}_c(T-T_{\text{env}})
 - \frac{3\eta P}{\pi r_b^2}\exp\left(-\frac{3(x^2 + y^2)}{r_b^2}\right).
 ```
 
-This is an elliptic boundary value problem, and we will use the Galerkin method on a finite
-discretization of the workpiece to solve for the unknown temperature profile
-`$T(x,y,z)$`. We now need to find or estimate values for all the material properties or
-other unknown parameters.
+This is a non-linear elliptic boundary value problem since the material properties such
+as the thermal conductivity `$k(T)$` and `$c_p(T)$` depend on `$T$` and multiply its
+derivative. We will use the Galerkin method on a finite discretization of the workpiece
+to solve for the unknown temperature profile `$T(x,y,z)$`. We now need to find or
+estimate values for all the material properties or other unknown parameters.
 
 To start we'll model autogenous TIG welding (more technically called Gas Tungsten Arc
 Welding or GTAW) at ~12V and 150A for a nominal power of `$P = 1800\,\mathrm{W}$`, with
 a typical TIG efficiency of `$\eta=0.7$`, and an arc radius of `$r_b = 4\,
 \mathrm{mm}$`, and a travel speed of `$v=2\,\mathrm{mm}/\mathrm{s}$`. For the boundary
 condition we'll model the heat loss using an effective lumped constant of
-`$h^{\text{eff}}_c = 25\,\mathrm{W/(m^2\,K)}$`[^surface-loss].
+`$h^{\text{eff}}_c = 25\,\mathrm{W/(m^2\,K)}$`[^surface-loss] and a temperature of the
+environment of room temperature at `$T_{\text{env}} = 293\,\mathrm{K}$`.
 
 [^surface-loss]: The heat lost through the boundary will vary widely across the simulation,
 with radiative losses making a significant fraction at the hottest parts under the arc,
@@ -179,7 +181,8 @@ and the convective losses being stronger under the forced flow of the shielding 
 being comparatively lower away from the puddle. A single lumped constant was chosen to
 try and *average* these changing conditions and simplify the simulation. However, the
 surface losses account for less than 2% of power absorbed (20 `$\mathrm{W}$` vs 1260
-`$\mathrm{W}$`) in the simulation, so the precise value used has little effect on the outcome.
+`$\mathrm{W}$`) in the simulation, so the precise value used has little effect on the
+outcome.
 
 For the material properties, we'll make our life easy to start out by choosing to model
 AISI 1018 steel for the material. This is a very well-studied (and often simulated)
@@ -194,12 +197,16 @@ following quantities:
 * `$T_s$` the solidus temperature of the material
 * `$T_l$` the liquidus temperature of the material
 
-Combining data from a few sources we can construct plots for the thermal conductivity
+Combining data from a few sources[^caveats] we can construct plots for the thermal conductivity
 `$k(T)$`, the density `$\rho(T)$`, and heat capacity `$c_p(T)$`, and integrating the
 heat capacity using the latent heat of fusion `$L_f$` we can also construct a plot of
-the specific enthalpy `$h(T)$`. Also note that we could not find data for the thermal
-conductivity and density above 2000 `$\mathrm{K}$`, so the simulations simply held fixed
-constants from that point on.
+the specific enthalpy `$h(T)$`. Also note that we could not find data for the
+thermal conductivity and density above 2000 `$\mathrm{K}$`, so the simulations simply
+held fixed constants from that point on.
+
+[^caveats]: The data is either for AISI 1018 or A36 or generic carbon steel or pure iron
+to give us values for all parameters used. The full list of references can be found at
+the bottom of this post.
 
 {{ <widget src="properties.js" height={520} /> }}
 
@@ -216,15 +223,29 @@ in the extra latent heat of fusion term we added to the specific enthalpy relati
 The problem was discretized on a box with `$x$` from 0 to 50 `$\mathrm{mm}$`
 (using the symmetry of the problem for `$x<0$`), `$y$` from +50 `$\mathrm{mm}$`
 upstream to -100 `$\mathrm{mm}$` downstream, and `$z$` from 0 to 50
-`$\mathrm{mm}$` using a graded mesh with a finer mesh defined for a box around the weld
-pool. It used quadratic elements with a total of ~67,000 unknowns. In forming the weak
-form of the differential equation, the advected quantity is
+`$\mathrm{mm}$`[^boundary_conditions] using a graded mesh with a finer mesh defined for
+a box around the weld pool. It used quadratic elements with a total of ~67,000 unknowns,
+and the non-linear problem was solved using Newton's method starting from
+constant-property solutions. In forming the weak form of the differential equation, the
+advected quantity is
 ```math
 G = \int \rho \, \mathrm{d} h,
 ```
 such that when integrating by parts the latent heat, as found in the derivative of the
 specific enthalpy, is conserved even when variation in temperature for a single element
 spans the entire melt-range. 
+
+[^boundary_conditions]: Even though I stated above that I would model a semi-infinite
+plate, we instead have a `$50 \times 150 \times 50\,\mathrm{mm}$` block so we need some
+boundary conditions that give us the behavior of a semi-infinite plate. First since the
+system is symmetric in `$x$`, we have the condition that `$\partial{T}/\partial
+x = 0$` on the `$x=0$` boundary. Next, to account for the new material moving into the
+simulation zone, we specify that we have the material entering with temperature at the 
+temperature of the environment `$T_{\text{env}}$` at the upstream `$y=+50\,\mathrm{mm}$`.
+At the downstream edge we say at `$y=-100\,\mathrm{mm}$` and at the other boundaries
+`$x=50\,\mathrm{mm}$` and `$z=50\,\mathrm{mm}$` we have a no-conducted-heat boundary. So
+the only way for energy to leave the system is either through surface losses or as
+thermal energy carried out as the material exits the simulation region.
 
 A full solve took ~5 minutes with two cases sharing 4 CPUs. The numerical solution's 
 validity was tested by comparing with an analytic solution with fixed
@@ -273,17 +294,20 @@ of 5 power levels between 1200 and 2400 `$\mathrm{W}$`, travel speeds at 1, 2, a
 particular areas I was looking at, either comparing energy per length input vs
 weld-puddle size or looking at the effect from a smaller arc radius. It is interesting
 that even though the energy input per length is the same, the pool size grows for faster
-travel speeds. Second and most striking to me, is that by shortening the arc radius (a
-'tighter arc' accomplished from a closer torch to work distance) the depth of
-penetration increased and width decreased with fixed power and travel speed.
+travel speeds. This is due to the heat having more time to diffuse more at slow travel
+speeds, and should theoretically be more prominent in materials with higher thermal
+conductivity such as aluminum. Second and most striking to me, is that by shortening
+the arc radius (a 'tighter arc' accomplished from a closer torch to work distance) the
+depth of penetration always increased and width decreased in most cases with fixed power
+and travel speed.
 
 {{ <widget src="explorer.js" height={540} /> }}
 
 So this was interesting! But this was a simple 'level 0' model, and we saw a few issues
 with it - notably that it predicted temperatures well above the boiling point of pure
 iron, and we suspect that the macrograph visualization will not match the cut-and-etch
-macrographs from physical samples. In the next section we will add back in a few details
-we've left out of this model[^additional_details] and see what changes.
+macrographs from physical samples. In the next post about weld-physics we will add back
+in a few details we've left out of this model[^additional_details] and see what changes.
 
 [^additional_details]: I'm not sure exactly what details those will be at this time. If
 possible I would like to obtain some cut-and-etch macrographs that I can use for

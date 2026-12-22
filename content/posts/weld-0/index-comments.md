@@ -9,49 +9,46 @@ not flagged (`notes/post-conventions.md`).
 
 ## Open
 
+From the simulation run of 2026-12-22 (`notes/weld-0-simulation.md`,
+`notes/weld-0-materials.md`). Every figure has a `TODO: jef writes this`
+caption waiting.
+
+### Results (still to write)
+
+- **The model runs far above boiling:** the peak is 4110 K and iron boils at
+  3133 K. The purple patch in the figures is that region. It follows
+  from ignoring fluid flow and evaporation, so the post needs to say so.
+- Pool: 6.6 mm wide, 2.1 mm deep, 7.3 mm long.
+- In the animation the dots go straight through the pool at `v`, because
+  Level 0 has no fluid flow. Readers may take that for real pool motion.
+- The figures are all at the end of the post for now; move them where the
+  text wants them.
+
 ### Parameters ("To start we'll model autogenous TIG welding…")
 
-- No value for `T_env` (room temperature, about 293 K?).
-- Optional: `h_c^eff = 25 W/(m²·K)` is low near the pool, where radiation
-  alone is worth about 100–200 W/(m²·K) at about 1800 K. A rough estimate
-  puts all surface losses at about 1% of the 1260 W absorbed, so it hardly
-  matters at Level 0. One sentence saying so would close the gap for expert
-  readers.
+- No value for `T_env`; the simulation uses 293 K.
+- Optional: surface losses come out at 20 W of the 1260 W absorbed (1.6%),
+  so the low `h_c^eff` hardly matters. One sentence would close the gap for
+  expert readers.
 
 ### Material properties ("For the material properties…")
 
-- The AISI 1018 values or curves still need to be written (TODO).
+- "Easy to look up over the range of temperatures in our simulation" is not
+  what the search found. No source covered 1018 up to melting. The curves
+  join four sources, some for generic carbon steel or pure iron, and `k`
+  and `ρ` are held constant above 2000 K.
+- The solidus (1745 K) is for A36, not 1018. A much lower melting range
+  changes the pool size by only 2-5%.
 
-### Numerical method (simulation setup, "This is an elliptic boundary value problem…")
+### Numerical method ("This is an elliptic boundary value problem…")
 
-- **Advection and stability:** at 2 mm/s the mesh Péclet number
-  `Pe_h = v·h/(2α)` stays below about 1 everywhere: about 0.4 at 5 mm in
-  the cold far field, about 0.7 at 0.5 mm in the mushy zone, where `c_eff`
-  lowers `α`. So plain Galerkin should be fine. Check `Pe_h` per element
-  after the first run. A sentence saying why there's no stabilization would
-  pre-empt FEM readers. SUPG would be needed only for faster processes.
-- **Weak form:** keep the advection term as `ρ v ∂h(T)/∂y` with `h(T)`
-  evaluated directly, not `ρ c_eff ∂T/∂y`. Otherwise an under-resolved
-  mushy zone silently loses latent heat.
-- **Nonlinear solve:** start from a constant-property linear solve, then
-  run Newton with `k(T)`, `h(T)`, ramping `P` or `L_f` if Newton stalls.
-- **Domain truncation:** the post doesn't say where the mesh stops or what
-  the far-field conditions are. Rosenthal's `exp(−v(R+ξ)/2α)/R` sets the
-  sizes (`2α/v ≈ 7–14 mm`):
-  - upstream (+y, inflow): a few cm, Dirichlet `T_env`;
-  - sides and depth: about 5+ cm;
-  - downstream (−y): longest, about 10+ cm, because the wake decays only as
-    `1/R`; natural (zero-conductive-flux) outflow condition;
-  - symmetry plane `x = 0`, meshed for `x ≥ 0` only;
-  - mesh graded from about 0.25–0.5 mm near the source, with one refinement
-    as a convergence check (pool width and depth).
-- **Package:** NGSolve (Netgen/OCC meshing, built-in Newton) or FEniCSx.
-  Say which one, once chosen.
-
-### Still to write (from your TODO)
-
-- Material property plots (if needed).
-- The results.
+- Package (NGSolve), domain size and far-field conditions are not in the
+  post yet; the simulation notes have them. No stabilization was needed:
+  the element Péclet number stays below 1.
+- **What is conserved:** with `ρ(T)` outside the derivative, the advected
+  quantity is `∫ρ dh`, not `ρh`. The simulation balances energy with
+  `∫ρ dh`, and that is exact for the equation as written. Worth a line in the
+  thermal-expansion note if you discuss energy balance.
 
 ## Resolved
 
@@ -93,3 +90,7 @@ not flagged (`notes/post-conventions.md`).
 - Travel speed: `v = 2 mm/s` (about 4.7 ipm).
 - The FEM setup (bead on plate, steady state, Galerkin) is described.
 - Dashes: spaced hyphens are jef's style, not an issue.
+- Weak form, Newton start, mesh grading, symmetry plane and domain size:
+  settled in `sim/weld-0/solver.py` (2026-12-22).
+- Material curves: sourced, with ranges and gaps, in
+  `notes/weld-0-materials.md`.

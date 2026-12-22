@@ -33,7 +33,7 @@ export function figure(d, theme, narrow) {
     layout[`xaxis${n}`] = { ...axis, domain: xd, anchor: `y${n}`, range: [293, 3400],
                             title: row === rows - 1 ? { text: "T, K", standoff: 4 } : undefined };
     layout[`yaxis${n}`] = { ...axis, domain: [y1 - step + gap, y1], anchor: `x${n}`,
-                            rangemode: "tozero" };
+                            rangemode: key === "rho" ? "normal" : "tozero" };
     layout.shapes.push({ type: "rect", xref: `x${n}`, yref: `y${n} domain`, layer: "below",
                          x0: d.T_S, x1: d.T_L, y0: 0, y1: 1, line: { width: 0 },
                          fillcolor: theme.accent, opacity: 0.45 });

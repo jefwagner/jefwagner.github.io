@@ -121,10 +121,12 @@ class Drawing(unittest.TestCase):
             for p in [*POST.glob("*.js"), *POST.glob("weld-*.json")]:
                 shutil.copy(p, tmp)
             Path(tmp, "package.json").write_text('{"type": "module"}')
-            r = subprocess.run([node, str(REPO / "tests/weld_draw_check.mjs"), tmp],
-                               capture_output=True, text=True, timeout=120)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertGreaterEqual(r.stdout.count("ok "), 9)
+            for script, least in (("weld_draw_check.mjs", 9),
+                                  ("weld_mount_check.mjs", 8)):
+                r = subprocess.run([node, str(REPO / "tests" / script), tmp],
+                                   capture_output=True, text=True, timeout=120)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertGreaterEqual(r.stdout.count("ok "), least, script)
 
 
 if __name__ == "__main__":

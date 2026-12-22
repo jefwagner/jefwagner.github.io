@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" width="360" height="300" role="img">
+<title>Four phases of matter in an arc weld</title>
+<style>
+  :root { --bg:#0D1017; --fg:#BFBDB6; --fg-muted:#8A9199; --border:#1F2430;
+    --solid:#3A414D; --liquid:#E76624; --gas:#1C3A56; --air:#0D1017;
+    --plasma:#9887EF; --metal:#6B7380; --ghost:#3A414D; }
+  @media (prefers-color-scheme: light) { :root { --bg:#FCFCFC; --fg:#5C6166;
+    --fg-muted:#6B7178; --border:#E1E4E8; --solid:#DDE0E5; --liquid:#F47230;
+    --gas:#D3E6F8; --air:#FCFCFC; --plasma:#8F7BEA; --metal:#8A9199;
+    --ghost:#C3C8D0; } }
+  text { font: 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    fill: var(--fg); }
+  .phase { font-weight: 600; } .sub { fill: var(--fg-muted); font-size: 12px; }
+  .on { fill: var(--fg); font-size: 12px; }
+  .lead { stroke: var(--fg-muted); stroke-width: 1; fill: none; }
+</style>
+<rect width="360" height="300" fill="var(--air)"/>
+<path d="M118.0 96.0L75.0 200.0L285.0 200.0L242.0 96.0Z" fill="var(--gas)"/>
+<rect x="104.0" y="20" width="152" height="52" fill="var(--gas)"/><path d="M104.0 70.0L118.0 98.0L242.0 98.0L256.0 70.0Z" fill="var(--gas)"/>
+<path d="M176.0 170.0L140.0 200.0L220.0 200.0L184.0 170.0Z" fill="var(--plasma)"/>
+<path d="M168.0 20.0L168.0 144.0L177.0 170.0L183.0 170.0L192.0 144.0L192.0 20.0Z" fill="var(--metal)"/>
+<path d="M104.0 20.0L104.0 70.0L118.0 98.0L108.0 98.0L92.0 72.0L92.0 20.0Z" fill="var(--metal)"/>
+<path d="M256.0 20.0L256.0 70.0L242.0 98.0L252.0 98.0L268.0 72.0L268.0 20.0Z" fill="var(--metal)"/>
+<rect x="0" y="200.0" width="360" height="100.0" fill="var(--solid)"/>
+<path d="M213.0 200.0L211.9 202.5L210.5 205.0L208.7 207.5L206.5 210.0L203.7 212.5L200.3 215.0L195.6 217.5L187.7 220.0L180.0 220.8L172.3 220.0L164.4 217.5L159.7 215.0L156.3 212.5L153.5 210.0L151.3 207.5L149.5 205.0L148.1 202.5L147.0 200.0Z" fill="var(--liquid)"/>
+<text x="8" y="40" text-anchor="start" class="phase">electrode</text>
+<text x="8" y="55" text-anchor="start" class="sub">tungsten</text>
+<path class="lead" d="M82 36L170.0 50"/>
+<text x="352" y="40" text-anchor="end" class="phase">nozzle</text>
+<path class="lead" d="M296 36L264.0 44"/>
+<text x="8" y="118" text-anchor="start" class="phase">gas</text>
+<text x="8" y="133" text-anchor="start" class="sub">shielding</text>
+<path class="lead" d="M42 114L122.0 130"/>
+<text x="352" y="118" text-anchor="end" class="phase">gas</text>
+<text x="352" y="133" text-anchor="end" class="sub">air</text>
+<text x="352" y="170" text-anchor="end" class="phase">plasma</text>
+<text x="352" y="185" text-anchor="end" class="sub">arc</text>
+<path class="lead" d="M290 166L204.0 184"/>
+<text x="8" y="262" text-anchor="start" class="phase">liquid</text>
+<text x="8" y="277" text-anchor="start" class="on">melt pool</text>
+<path class="lead" d="M56 256L168.0 212.0"/>
+<text x="180.0" y="276" text-anchor="middle" class="phase">solid</text>
+<text x="180.0" y="291" text-anchor="middle" class="on">plate</text>
+<path class="lead" d="M300 284H350M300 280V288M350 280V288"/><text x="325" y="276" text-anchor="middle" class="on">5 mm</text>
+</svg>

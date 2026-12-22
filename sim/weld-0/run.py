@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12,<3.13"
-# dependencies = ["ngsolve==6.2.2608", "numpy==2.4.0"]
+# dependencies = ["ngsolve==6.2.2608", "numpy==2.4.1"]
 # ///
 """Run the weld-0 simulation cases. Not run by scripts/check or CI.
 

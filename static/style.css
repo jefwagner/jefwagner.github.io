@@ -175,6 +175,15 @@ pre {
   font-size: 0.9rem;
 }
 
+/* --- figures ------------------------------------------------------------ */
+
+figure { margin: 1.5rem 0; }
+figcaption { color: var(--fg-muted); font-size: 0.9rem; }
+
+/* Two panels side by side, stacked when narrow. */
+.figure-pair { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.figure-pair img { flex: 1 1 280px; min-width: 0; max-width: 100%; height: auto; }
+
 /* --- footer ----------------------------------------------------------- */
 
 /* Same column as main; main's bottom padding provides the gap above. */

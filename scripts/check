@@ -10,6 +10,7 @@ status=0
 uv run --no-project --python 3.12 tests/check_site.py         || status=1
 uv run --no-project --python 3.12 tests/test_notes_to_post.py || status=1
 uv run --no-project --python 3.12 tests/test_new_post.py      || status=1
+uv run --no-project --python 3.12 tests/test_weld_figures.py  || status=1
 # hero_gen needs Pillow/numpy/requests: uv installs them from the test's
 # PEP 723 header, so the suites above stay stdlib-only.
 uv run --python 3.12 tests/test_hero_gen.py                   || status=1

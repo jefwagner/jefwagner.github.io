@@ -6,7 +6,7 @@ draft = true
 
 [extra]
 math = true       # KaTeX; write math as ```math fences / `$...$` code
-# plotly = true     # Plotly + widgets.js
+plotly = true     # Plotly + widgets.js
 # widgets = true    # widgets.js only
 # hero_image = "img/x.png"
 +++
@@ -24,6 +24,14 @@ of the melt-puddle, and the solid phase of the rest of the workpiece. This is a 
 try and do all at once, so we'll proceed in a typical physics-y 'spherical cow' Level 0
 model, use that to create a numerical simulation, and slowly add complications a piece
 at a time.
+
+<figure>
+<div class="figure-pair">
+<img src="four-phases.svg" alt="Arc weld cross-section: tungsten electrode, nozzle, arc plasma, shielding gas, air, liquid melt pool, solid plate">
+<img src="level-0.svg" alt="Level 0: solid plate, liquid melt pool, Gaussian heat flux">
+</div>
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
 
 Let's start with a description of the setup of the welding process to model: The workpiece
 is constructed as a joint between two pieces. The torch is positioned above the joint,
@@ -176,3 +184,22 @@ TODO:
 * Show material properties plots (if necessary)
 * Show results
 
+{{ <widget src="properties.js" height={520} /> }}
+
+TODO: jef writes this
+
+{{ <widget src="cutaway.js" height={600} /> }}
+
+TODO: jef writes this
+
+{{ <widget src="slices.js" height={500} /> }}
+
+TODO: jef writes this
+
+{{ <widget src="etch.js" height={350} /> }}
+
+TODO: jef writes this
+
+{{ <widget src="explorer.js" height={540} /> }}
+
+TODO: jef writes this

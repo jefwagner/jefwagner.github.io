@@ -1,8 +1,8 @@
 +++
 title = "Physically Modeling Welding: Level 0 - the spherical cow"
-date = 2026-12-17
+date = 2026-12-22
 description = "Spherical cow model for welding"
-draft = true
+draft = false
 
 [extra]
 math = true       # KaTeX; write math as ```math fences / `$...$` code

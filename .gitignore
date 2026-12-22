@@ -12,3 +12,6 @@ __pycache__/
 
 # Unsupervised-run worktrees
 /worktree/
+
+# weld-0 simulation output (sim/weld-0/run.py)
+/sim/weld-0/out/

@@ -147,16 +147,22 @@ def solve(mesh, p=Params(), order=2, widths=(80, 25, 8, 0), tol=1e-7,
         checked here because GMRES reports the preconditioned one. It may be
         loose: Newton converges on the nonlinear residual, computed afresh.
         """
-        sol = GMRes(mat, rhs, pre=precond,
-                    maxsteps=400, tol=1e-8, printrates=False)
-        out = rhs.CreateVector()
-        out.data = sol
-        check = rhs.CreateVector()
-        check.data = rhs - mat * out
-        rel = (np.linalg.norm(check.FV().NumPy()[free])
-               / max(np.linalg.norm(rhs.FV().NumPy()[free]), 1e-300))
-        if rel > rtol and np.linalg.norm(rhs.FV().NumPy()[free]) > 1e-6:
-            raise RuntimeError(f"linear solve failed: relative residual {rel:.1e}")
+        size = lambda vec: np.linalg.norm(vec.FV().NumPy()[free])
+        out, left = rhs.CreateVector(), rhs.CreateVector()
+        out[:] = 0.0
+        left.data = rhs
+        total = max(size(rhs), 1e-300)
+        # far below Newton's own target, a relative test is only roundoff
+        floor = 1e-3 * tol * p.eta * p.P
+        for _ in range(5):             # correct whatever residual remains
+            out += GMRes(mat, left, pre=precond, maxsteps=400, tol=1e-8,
+                         printrates=False)
+            left.data = rhs - mat * out
+            if size(left) < max(rtol * total, floor):
+                break
+        else:
+            raise RuntimeError("linear solve failed: relative residual "
+                               f"{size(left) / total:.1e}")
         return out
 
     def norm(res):

@@ -71,9 +71,13 @@ following `notes/post-workflow.md`; open items are in `backlog.md`.
   models (generate, day/night twin, contrast check, export to `static/img/`);
   deps declared inline for `uv run`. Costs money: see `notes/hero-images.md`.
   Writes scratch output to `hero-work/` (gitignored).
+- `sim/weld-0/` — the simulation behind the weld-0 post (NGSolve, `uv run`);
+  not run by CI. `export.py` writes its data and SVGs into the post bundle.
+  See `notes/weld-0-simulation.md` and `notes/weld-0-materials.md`.
 - `scripts/check` — runs every test suite (what CI runs).
 - `tests/` — `check_site.py` (site build checks), `test_notes_to_post.py`,
   `test_new_post.py`, `test_hero_gen.py` (no network, no spend),
+  `test_weld_figures.py` (weld-0 data, drawing and widgets; uses node),
   `katex_check.js`.
 - `.github/workflows/site.yml` — CI checks on every push/PR; build (no
   drafts) and Pages deploy on push to `main`. Zola version + sha256 pinned

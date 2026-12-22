@@ -120,7 +120,14 @@ check("etch zones follow the thresholds", () => {
 }
 
 if (fs.existsSync(path.join(dir, "weld-sweep.json"))) {
-  const { drawExplorer } = await load("explorer.js"), d = json("weld-sweep.json");
+  const { drawExplorer, outline } = await load("explorer.js"), d = json("weld-sweep.json");
+  check("explorer outlines match the reported pool length", () => {
+    for (const r of d.runs) {
+      const e = outline(r.half, d.y0, d.dy);
+      const gap = e[e.length - 1][0] - e[0][0] - r.length;
+      assert.ok(Math.abs(gap) < 0.15, `${r.P} ${r.v} ${r.rb}: ${gap}`);
+    }
+  });
   check("explorer draws every run", () => {
     for (const [w, h] of [[640, 420], [310, 420]]) {
       for (const r of d.runs) drawExplorer(recorder([w, h]), w, h, d, r, theme);

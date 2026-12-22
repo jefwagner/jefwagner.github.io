@@ -2,22 +2,41 @@
 import { canvasIn, readTheme } from "./weld-page.js";
 import { css, T_BOIL, text } from "./weld-draw.js";
 
+/** Pool edge [y, half-width] points. The square of the half-width is close to
+ *  linear in y near the rounded ends, so interpolate that, not the width. */
+export function outline(half, y0, dy) {
+  const q = half.map((h) => h * h), on = half.flatMap((h, i) => (h > 0 ? [i] : []));
+  if (on.length < 2) return [];
+  const a = on[0], b = on[on.length - 1], end = (i, j) => Math.min(1, q[i] / Math.max(q[j] - q[i], 1e-9));
+  const pts = [], at = (i, f, sq) => pts.push([y0 + (i + f) * dy, Math.sqrt(Math.max(0, sq))]);
+  const fa = end(a, a + 1), fb = end(b, b - 1);
+  for (let k = 0; k < 8; k++) at(a, -fa * (1 - k / 8), q[a] * k / 8);
+  for (let i = a; i < b; i++) {
+    for (let k = 0; k < 4; k++) at(i, k / 4, q[i] + (q[i + 1] - q[i]) * k / 4);
+  }
+  for (let k = 0; k <= 8; k++) at(b, fb * k / 8, q[b] * (1 - k / 8));
+  return pts;
+}
+
 /** Draw run r: top-surface outline above, centreline depth below. */
 export function drawExplorer(ctx, w, h, d, r, theme) {
   const yMax = 9, span = 34, s = Math.min((w - 20) / span, (h - 110) / 16);
   const X = (y) => 10 + (yMax - y) * s, mid = 26 + 5.5 * s, edge = mid + 5.5 * s + 40;
-  const ys = r.half.map((_, i) => d.y0 + i * d.dy);
-  const fill = (up, base) => {
+  const fill = (pts, base, both) => {
     ctx.beginPath();
-    ys.forEach((y, i) => ctx.lineTo(X(y), base + up(i) * s));
-    [...ys.keys()].reverse().forEach((i) => ctx.lineTo(X(ys[i]), base - (up === deep ? 0 : up(i)) * s));
+    pts.forEach(([y, q]) => ctx.lineTo(X(y), base + q * s));
+    if (both) [...pts].reverse().forEach(([y, q]) => ctx.lineTo(X(y), base - q * s));
     ctx.closePath(); ctx.fillStyle = css([228, 104, 28]); ctx.fill();
   };
-  const half = (i) => r.half[i], deep = (i) => r.deep[i];
+  const edgeOf = outline(r.half, d.y0, d.dy);
+  const depth = r.deep.flatMap((q, i) => (q > 0 ? [[d.y0 + i * d.dy, q]] : []));
+  if (edgeOf.length) {               // the side view shares the pool's ends
+    depth.unshift([edgeOf[0][0], 0]); depth.push([edgeOf[edgeOf.length - 1][0], 0]);
+  }
   ctx.strokeStyle = theme.border; ctx.lineWidth = 1;
   ctx.strokeRect(10, mid - 5.5 * s, span * s, 11 * s);
   ctx.strokeRect(10, edge, span * s, 5 * s);
-  fill(half, mid); fill(deep, edge);
+  fill(edgeOf, mid, true); fill(depth, edge, false);
   // arc radius on the surface
   ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = theme.fg;
   ctx.beginPath(); ctx.arc(X(0), mid, r.rb * 1e3 * s, 0, 7); ctx.stroke(); ctx.restore();
@@ -58,6 +77,7 @@ export default async function mount(el) {
     input.addEventListener("input", show);
     label.append(title, input, out); rows.append(label); show();
   }
+  if (el.clientWidth < 480) el.style.height = "400px";
   el.append(rows);
   ({ redraw } = canvasIn(el, "Melt pool shape for the chosen settings", (ctx, w, h) => {
     const r = d.runs.find((q) => ["P", "v", "rb"].every((key) => q[key] === pick[key]));

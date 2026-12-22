@@ -114,6 +114,9 @@ def melt():
 def sweep_group(group):
     """All powers for one (r_b, v), each warm-started from the last."""
     rb, v = group
+    done = OUT / f"sweep-{rb*1e3:.0f}-{v*1e3:.0f}.json"
+    if done.exists():                  # resume an interrupted sweep
+        return json.loads(done.read_text())
     s.SetNumThreads(1)
     runs, last, me = [], None, s.make_mesh(0.8)
     xs, ys = np.arange(0, 12.01, 0.1), np.arange(-25, 9.01, 0.25)
@@ -136,11 +139,14 @@ def sweep_group(group):
         print(P, v, rb, {k: round(runs[-1][k], 2) for k in
                          ("peak", "width", "depth", "length")},
               round(sol.info["seconds"]), flush=True)
+    done.write_text(json.dumps(runs))
     return runs
 
 
 def sweep():
-    """Pool outlines and peak T over P, v and r_b, three groups at a time."""
+    """Pool outlines and peak T over P, v and r_b, three groups at a time.
+
+    Delete out/sweep-*.json to recompute finished groups."""
     groups = list(itertools.product((3e-3, 4e-3, 5e-3), (1e-3, 2e-3, 4e-3)))
     with get_context("spawn").Pool(3) as pool:
         runs = sum(pool.map(sweep_group, groups, chunksize=1), [])

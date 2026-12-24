@@ -51,6 +51,22 @@ Spaced hyphens are deliberate and not flagged.
   Its a*/b* axes are opponent-like, but differ from the cone-opponent axes
   (L-M and S-(L+M)). Worth deciding which one the section is headed for.
 
+### From the figures (2026-12-24)
+
+- **Captions:** six are marked `TODO: jef writes this`.
+- **B or M:** the diagram labels the magnetic field B; the text writes
+  "M-field".
+- **Wave builder:** its spectrum bars are intensity (amplitude squared), while
+  the 7/10, 2/10, 1/10 example in the text is in amplitudes.
+- **Cone widget:** its bars are the integral before the logarithm, `e^{R_T}`
+  in the matrix equation, not `R_T`. The caption should say so.
+- **RGB matching, stronger than the note above:** with the measured CRT and
+  LCD data, *every* wavelength from 390 to 750 nm needs a negative `P_C`.
+  With three lasers, only the three laser wavelengths don't.
+- **RGB matcher swatches:** when a target is out of range, the target and
+  clipped swatches often look the same, because the reader's own screen clips
+  the target too. Worth a sentence in the caption.
+
 ### Gaps and structure
 
 - **Front matter:** title is still a TODO, and the description reads as a

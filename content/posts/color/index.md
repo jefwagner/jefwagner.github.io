@@ -7,7 +7,7 @@ draft = true
 [extra]
 math = true       # KaTeX; write math as ```math fences / `$...$` code
 # plotly = true     # Plotly + widgets.js
-# widgets = true    # widgets.js only
+widgets = true    # widgets.js only
 # hero_image = "img/x.png"
 +++
 
@@ -40,6 +40,13 @@ Let's start by describing a sinusoidal wave. It has the following properties:
 * Phase
 * Polarization
 
+<figure>
+<div class="figure-pair">
+<img src="em-wave.svg" alt="Linearly polarized electromagnetic wave: the electric field E points up and down, the magnetic field B is perpendicular to it and in phase, and both are perpendicular to the direction of travel. Wavelength, amplitude and polarization are labeled.">
+</div>
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
+
 The amplitude will be related to the amount of energy in the wave, and we will completely ignore phase and polarization for now. That leaves us with wavelength to differentiate electromagnetic waves. We can then lay out all the EM waves on what we call the electromagnetic spectrum. From long wavelength to short we get:
 
 radio -> microwave -> infra-red -> visible light(ROYGBIV) -> ultra-violet -> x-ray -> gamma-ray
@@ -47,6 +54,11 @@ radio -> microwave -> infra-red -> visible light(ROYGBIV) -> ultra-violet -> x-r
 Notice that visible light is broken up into a rainbow: red on one end, blue/violet on the other. This gives our first blush at defining color:
 
 > 'Color is a particular wavelength of electromagnetic wave.'
+
+<figure>
+{{ <widget src="wavelength.js" height={260} /> }}
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
 
 This is a great starting point, but it is NOT the full story.
 
@@ -57,6 +69,11 @@ That's all good for sinusoidal waves, but most light sources in nature will not 
 Given an arbitrary waveform, we will now say that light that comes into the eye is a mix of waves of different wavelengths. So how do we capture this? Let's start with a verbal description: this light has some waves of different total amplitudes across various visible wavelengths, 7/10ths of the total amplitude in red wavelengths, 2/10ths in orange, 1/10th in yellow, and none in other wavelengths. The common way to represent that would be a histogram, and we call that histogram the `spectrum` of that incoming light, and often mathematically capture this as a function, intensity vs wavelength, `$I(\lambda)$`. This gives us the second, more subtle version of defining color. We typically normalize the spectrum so that the summed (integrated) total amplitude in all buckets is 1. 
 
 > 'Color is the spectrum of visible wavelength electromagnetic waves.'
+
+<figure>
+{{ <widget src="wave-builder.js" height={540} /> }}
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
 
 ## Interaction of light with color sensitive photoreceptor cells: RGB color space
 
@@ -71,6 +88,11 @@ The sensitivity of the cone cells can be mathematically modeled as a function of
 R_T = \ln \int I(\lambda) S_T(\lambda) \; \mathrm{d} \lambda,
 ```
 where we also note that the response is logarithmic - doubling the intensity only increases the response by a fixed amount, leading to a very large dynamic range of light intensities that can be sensed by the photoreceptors.
+
+<figure>
+{{ <widget src="cones.js" height={460} /> }}
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
 
 [^cone_response]: The physical quantity that captures the response is the electrical potential difference across the cell membrane, which is also called the polarization - and that polarization is confusingly unrelated to the polarization of E&M waves.
 
@@ -105,6 +127,16 @@ X_{TC} = \int \omega_C(\lambda) S_T(\lambda) \, \mathrm{d} \lambda
 ```
 gives the partial response for each of the `$T$` type cells for each of the `$C$` color
 light sources.
+
+<figure>
+{{ <widget src="spectral-rgb.js" height={440} /> }}
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
+
+<figure>
+{{ <widget src="rgb-match.js" height={590} /> }}
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
 
 [^source_details]: Different light sources tend to have very different spectral responses.  Lasers have very narrow spectra, LEDs broader spectra, phosphors on CRT screens have yet again different spectra, and so-called broad-spectrum incandescent lights with filters can have nearly arbitrary spectra.
 

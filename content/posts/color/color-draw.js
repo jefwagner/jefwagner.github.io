@@ -1,6 +1,6 @@
 // Canvas drawing for the color post's widgets. Every function takes a 2D
 // context, a size in CSS px, state and theme; no DOM, so node can test it.
-import { css, GRID, negative, spectral, spectralFaded, wave } from "./color-math.js";
+import { css, GRID, mixColour, negative, REST, spectral, spectralFaded, wave, WIRINGS } from "./color-math.js";
 
 /** R, G, B lights and L, M, S cones. Each also has its own dash pattern and
  *  letter, because red and green are close for some colour-blind readers. */
@@ -127,6 +127,8 @@ export function drawWavelength(ctx, w, h, d, nm, theme) {
 // --- 2. adding waves -------------------------------------------------------------
 
 export function drawBuilder(ctx, w, h, d, wavelengths, amplitudes, shares, theme) {
+  const boxH = 34, full = h;
+  h -= boxH + 26;                      // the mixed colour goes underneath
   const top = { t: 24, b: h * 0.5 - 6 }, mid = (top.t + top.b) / 2 + 4;
   const scale = (top.b - top.t) / 2 / wavelengths.length;
   text(ctx, "sum of the waves", 4, 14, { colour: theme.fg, weight: "600" });
@@ -149,7 +151,11 @@ export function drawBuilder(ctx, w, h, d, wavelengths, amplitudes, shares, theme
     ctx.strokeStyle = theme.muted; ctx.lineWidth = 1; ctx.strokeRect(X(nm) - bw / 2, y, bw, Y(0) - y);
     text(ctx, num(shares[i]), X(nm), y - 5, { colour: theme.fg, align: "center", size: 11 });
   });
-  return `Sum of five waves; relative intensity ${wavelengths.map((nm, i) => `${num(shares[i])} at ${nm} nm`).join(", ")}`;
+  const colour = mixColour(d, wavelengths, shares);
+  text(ctx, "approximate color", 4, full - boxH - 8, { colour: theme.fg, weight: "600" });
+  ctx.fillStyle = colour; ctx.fillRect(4, full - boxH - 1, w - 8, boxH);
+  ctx.strokeStyle = theme.border; ctx.lineWidth = 1; ctx.strokeRect(4, full - boxH - 1, w - 8, boxH);
+  return `Sum of five waves, mixed color ${colour}; relative intensity ${wavelengths.map((nm, i) => `${num(shares[i])} at ${nm} nm`).join(", ")}`;
 }
 
 // --- 3. cone responses -------------------------------------------------------------
@@ -260,4 +266,66 @@ export function drawMatch(ctx, w, h, m, theme) {
     text(ctx, i ? (bad ? "clipped mix" : "RGB mix") : "target", x, y + sh + 19, { colour: theme.fg, size: 11 });
   });
   return `P_R ${num(m.p[0])}, P_G ${num(m.p[1])}, P_B ${num(m.p[2])}: ${bad ? "not reproducible" : "reproducible"}`;
+}
+
+// --- 6. center and surround -------------------------------------------------------------
+
+/** Seconds of spike train shown. */
+export const TRAIN = 0.5;
+
+/** s: {wiring, lit, nm, k}; r: the result of centreSurround(). */
+export function drawCentreSurround(ctx, w, h, d, s, r, theme) {
+  const wide = w >= 480;
+  const field = wide ? { x: 0, w: 230, h } : { x: 0, w, h: 190 };
+  const side = wide ? { x: 250, y: 0, w: w - 256 } : { x: 4, y: 200, w: w - 8 };
+  const [, inner, outer] = WIRINGS[s.wiring];
+
+  // the patch: a disc and a ring, filled with the light that falls on them
+  const cx = field.w / 2, cy = field.h / 2 + 8, R = Math.min(field.w / 2 - 6, field.h / 2 - 18), r0 = R * 0.42;
+  const light = css(spectral(d, s.nm));
+  text(ctx, "cones and light", 4, 14, { colour: theme.fg, weight: "600" });
+  for (const [radius, on] of [[R, s.lit.surround], [r0, s.lit.centre]]) {
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = on ? light : "#000000"; ctx.fill();
+    ctx.strokeStyle = theme.muted; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  const cone = (x, y, t) => {
+    ctx.beginPath(); ctx.arc(x, y, 11, 0, 2 * Math.PI);
+    ctx.fillStyle = theme.bg; ctx.fill();
+    ctx.strokeStyle = HUES[t]; ctx.lineWidth = 3; ctx.stroke();
+    text(ctx, "LMS"[t], x, y + 4.5, { colour: theme.fg, align: "center", weight: "700" });
+  };
+  inner.forEach((t, i) => cone(cx + (i - (inner.length - 1) / 2) * 27, cy, t));
+  for (let i = 0; i < 8; i++) {
+    const a = Math.PI * (i + 0.5) / 4, q = (R + r0) / 2;
+    cone(cx + q * Math.cos(a), cy + q * Math.sin(a), outer[i % outer.length]);
+  }
+
+  // the subtraction, as bars on one scale from -1 to 1
+  const name = 82, value = 42, l = side.x + name, right = side.x + side.w - value;
+  const X = (v) => l + (v + 1) / 2 * (right - l);
+  text(ctx, "D = center \u2212 k \u00d7 surround", side.x, side.y + 14, { colour: theme.fg, weight: "600" });
+  [["center", r.centre], ["\u2212k \u00d7 surround", -s.k * r.surround], ["D", r.D]].forEach(([label, v], i) => {
+    const y = side.y + 28 + i * 26, last = i === 2;
+    text(ctx, label, side.x, y + 13, { colour: theme.fg, size: 11, weight: last ? "700" : "400" });
+    ctx.fillStyle = last ? theme.fg : theme.muted;
+    ctx.fillRect(Math.min(X(0), X(v)), y + 2, Math.abs(X(v) - X(0)), 14);
+    text(ctx, num(v), side.x + side.w, y + 13, { colour: theme.fg, align: "right", size: 11, weight: last ? "700" : "400" });
+  });
+  stroke(ctx, [[X(0), side.y + 24], [X(0), side.y + 104]], theme.muted, 1);
+
+  // spike trains, evenly spaced at each rate
+  [["ON cell", r.on], ["OFF cell", r.off]].forEach(([label, rate], i) => {
+    const y = side.y + 122 + i * 58, end = side.x + side.w, change = Math.round(rate - REST);
+    text(ctx, label, side.x, y + 12, { colour: theme.fg, weight: "600" });
+    text(ctx, `${Math.round(rate)} spikes/s, ${change > 0 ? "above rest" : change < 0 ? "below rest" : "at rest"}`,
+         end, y + 12, { colour: theme.fg, align: "right", size: 11 });
+    stroke(ctx, [[side.x, y + 42], [end, y + 42]], theme.muted, 1.5);
+    for (let t = 0.5; t < rate * TRAIN; t++) {
+      const x = side.x + t / (rate * TRAIN) * side.w;
+      stroke(ctx, [[x, y + 42], [x, y + 21]], theme.fg, 1.5);
+    }
+  });
+  const lit = s.lit.centre ? (s.lit.surround ? "center and surround" : "center only") : s.lit.surround ? "surround only" : "nothing";
+  return `${WIRINGS[s.wiring][0]}, ${s.nm} nm light on ${lit}: D ${num(r.D)}, ON ${Math.round(r.on)} and OFF ${Math.round(r.off)} spikes per second`;
 }

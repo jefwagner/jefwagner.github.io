@@ -1,95 +1,78 @@
 # Review comments: color
 
 What remains for jef to write or decide. Mechanical fixes (typos, grammar,
-math fences and inline-math backticks, LaTeX slips, `math = true`) were applied
-2026-12-24 and are not listed. Two of those to glance at: `R_R` in the RGB
-vector became `P_R`, and `==` became `=` with parentheses around the matrices.
-Spaced hyphens are deliberate and not flagged.
+math markup, LaTeX slips) are applied directly and not listed. Spaced hyphens
+are deliberate and not flagged. Last pass: 2026-12-27.
 
 ## Open
 
-### Physics and biology to check
+### To correct
 
-- **Interaction of light with photoreceptors, cone list:** L-cones do not peak
-  at red/orange. In the Stockman & Sharpe (2000) 2° cone fundamentals (energy
-  units) they peak at 570 nm, which is yellow-green; M peaks at 543 nm (green)
-  and S at 442 nm (blue-violet). L and M
-  overlap heavily, so "red" is signalled by L responding more than M, not by L
-  alone. That also sets up the opponency section.
-- **Spectrum, amplitude vs intensity:** the text goes from fractions of the
-  total *amplitude* to `I(λ)` as *intensity*. Intensity goes as amplitude
-  squared, so the 7/10, 2/10, 1/10 example should be one or the other. The
-  linearity argument is about fields; intensities add only when
-  the sources are incoherent (true for ordinary light, but it is an extra step,
-  and the RGB sum relies on it).
-- **Spectrum, normalization:** normalizing `I(λ)` to 1 discards the overall
-  brightness, but the cone response `R_T` later depends on it. Say which `I(λ)`
-  is meant there.
-- **Cone response equation:** the logarithm is an approximation over a middle
-  range; real cones saturate at high intensity, and `ln` goes to minus infinity
-  in the dark. Much of the eye's range also comes from adaptation, not the
-  response curve alone. The argument of `ln` needs a reference intensity to be
-  dimensionless.
-- **RGB matching:** nothing says the solution can have negative `P_C`. For many
-  spectra (most single wavelengths, for example) it does, and a real
-  display cannot make that color. This is the idea of a gamut, and it limits
-  "Color is a combination of red, green, and blue lights".
-- **Source footnote:** "spectral responses" reads as a detector property; these
-  are emission spectra.
-- **Center-Surround, two descriptions disagree:** the opening says bipolar cells
-  receive a signal from neighboring *bipolar cells*; the subsection says the
-  inhibition is the average of neighboring *photoreceptors*. The second is
-  closer: the surround is carried mostly by horizontal cells, which are never
-  named.
-- **Uniform patch vs center-surround:** the model has every cell in the patch
-  seeing the same spectrum. If center and surround pool the same cone types, a
-  uniform patch largely cancels. A color signal survives when they weight cone
-  types differently (L center, M surround). This may be the key link between
-  the two halves of "Center-Surround and Color Opponency".
-- **Heading, "Lab color space":** CIELAB is not a direct model of the retinal
-  signals. It is an empirical space built from XYZ with a cube root, not a log.
-  Its a*/b* axes are opponent-like, but differ from the cone-opponent axes
-  (L-M and S-(L+M)). Worth deciding which one the section is headed for.
+- **Three structures, the `k` factors:** `D` uses the *average* over the
+  surround, and an even L and M surround averages to `(L + M)/2`. So:
+  - `L` center: `D = L - k(L + M)/2 = (1 - k/2) L - (k/2) M`, not
+    `(1 - k) L - k M`. As written, `k = 1` leaves `-M` alone and no
+    difference at all; with the average it leaves `(L - M)/2`.
+  - `S` center: `S - k(L + M)/2`.
+  - `L + M` center: `(1 - k)(L + M)/2`; right up to the factor of 2.
 
-### From the figures (2026-12-24)
+  The widget already uses the averages.
+- **Final definition:** it leaves out the brightness signal `L + M`, one of the
+  three just listed. Without it, orange and brown are the same color, and so
+  are white and gray. Include it, or say the definition is of hue only.
+- **`L*a*b*`, "physically motivated justification":** too strong. CIELAB was
+  fitted to perceptual data, starting from XYZ rather than cones. What it
+  shares with the retina is the shape: compress, then take differences.
+  OKLab is a closer match: cone-like values, cube root, then differences.
+- **"These spaces" and gradients:** CIELAB gradients are known for blues
+  drifting to purple; OKLab was designed partly to fix that. The praise fits
+  OKLab better than both.
 
-- **Captions:** six are marked `TODO: jef writes this`.
-- **B or M:** the diagram labels the magnetic field B; the text writes
-  "M-field".
-- **Wave builder:** its spectrum bars are intensity (amplitude squared), while
-  the 7/10, 2/10, 1/10 example in the text is in amplitudes.
-- **Cone widget:** its bars are the integral before the logarithm, `e^{R_T}`
-  in the matrix equation, not `R_T`. The caption should say so.
-- **RGB matching, stronger than the note above:** with the measured CRT and
-  LCD data, *every* wavelength from 390 to 750 nm needs a negative `P_C`.
-  With three lasers, only the three laser wavelengths don't.
-- **RGB matcher swatches:** when a target is out of range, the target and
-  clipped swatches often look the same, because the reader's own screen clips
-  the target too. Worth a sentence in the caption.
+### To consider
 
-### Gaps and structure
+- **`Q` or `R`:** `D` is built from responses `R`, but the three signals are
+  written `L, M, S`, defined earlier as the excitations `Q_T`.
+- **`S - (L + M)`:** S cones have their own dedicated wiring, so the simple
+  center-surround picture is weakest here. A footnote would cover it.
+- **`L + M`, "yellow region":** the peak is yellow-green, near 555 nm.
+- **Lab has no math:** every other step has an equation. One line for `a*`
+  would show the shared shape.
+- **Cone list:** the widget draws L in red, but its peak is yellow-green. Red is
+  signalled by L responding more than M.
+- **Spectrum:** adding fields does not by itself mean intensities add. They do
+  for ordinary incoherent light, and the RGB sum relies on it.
+- **First definition:** still left at "NOT the full story". Colors with no
+  single wavelength (magenta, white, brown) would show why.
+- **RGB matching, gamut:** described, but the word is not given.
+- **Matcher caption:** when a target is out of range, the target and clipped
+  swatches often look the same, because the reader's screen clips both.
+- **Rods and amacrine cells:** a clause each saying they are left out.
 
-- **Front matter:** title is still a TODO, and the description reads as a
-  placeholder.
-- **`# Color` heading:** the page template already prints the title as the top
-  heading, so this will show as a second one. Drop it once the title is set.
-- **Intro:** the fourth bullet promises a section on perception and illusions;
-  there is no section or stub for it yet.
-- **Sinusoidal Wave:** the first definition is left at "NOT the full story".
-  Colors with no single wavelength (magenta, white, brown) would show why.
-- **RGB matching:** two different spectra that give the same three responses
-  look identical (metamers). The text uses this without naming it, and it is
-  what makes the matrix problem meaningful.
-- **RGB matching:** the section ends at the definition of `X_TC`, without
-  saying the matrix is inverted to get `P_C`, or what follows from it.
-- **Notation:** `R` is both a response (`R_T`) and the red channel (`P_R`,
-  `ω_R`), and `X` may collide with CIE XYZ if that appears later.
-- **Rods:** never mentioned. One clause saying they are ignored would do.
-- **Color opponency, opening:** its first two sentences nearly repeat the
-  opening of the RGB section, so it does not say what is new: the step from
-  cone responses to signals sent to the brain.
-- **Center-Surround and Color Opponency:** stops after the bipolar cells.
-  Color opponency, the ganglion cells and the quantitative model promised in
-  the opening are still to be written.
+### Still to write
+
+- **Center-surround widget caption:** still marked `TODO: jef writes this`. Worth
+  saying there: the spike rates are illustrative, and the widget uses the cone
+  excitation `Q` in place of the response `R`.
 
 ## Resolved
+
+- Title and description written; all six captions written.
+- M-field is now B-field, matching the diagram.
+- Cone peaks corrected to 570/540/440 nm.
+- The 7/10, 2/10, 1/10 example is in intensities, matching the widget.
+- The logarithm is replaced by the cone excitation `Q_T`, with the
+  Naka-Rushton response in a footnote (zero, saturation and log limits).
+- The matrix equation uses `Q_T`; negative `P_C` and their meaning are covered.
+- The duplicate top heading is gone, and `I(λ)` is no longer normalized.
+- Metamers are named, the laser exception is stated, and the source spectra
+  "can differ significantly".
+- The cell list is down to the four that matter, with equations for the
+  bipolar signal and the firing rate.
+- Lab is the destination of the retina section.
+- `L + M` now comes from a pooled center, and the surround always subtracts.
+- Glutamate is only the photoreceptor's signal to the bipolar cell, and
+  voltage is separated from spikes.
+- The uniform patch pays off: the same light everywhere leaves a difference
+  between cone types.
+- The retina section has its own opening and ends on a definition; the
+  perception bullet is gone from the intro.

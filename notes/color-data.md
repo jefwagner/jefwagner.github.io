@@ -1,12 +1,14 @@
 # Color post: data and conventions
 
 Behind the widgets in `content/posts/color/`. `sim/color/export.py` writes
-`color-data.json`; `sim/color/wave_svg.py` draws `em-wave.svg`.
+`color-data.json`; `sim/color/wave_svg.py` draws `em-wave.svg` and
+`sim/color/wiring_svg.py` draws `retina-wiring.svg`.
 
 ```text
 uv run sim/color/export.py            # download, verify sha256, write the JSON
 uv run sim/color/export.py --check    # compare the committed JSON with the source
-uv run sim/color/wave_svg.py          # redraw the diagram
+uv run sim/color/wave_svg.py          # redraw the diagrams
+uv run sim/color/wiring_svg.py
 ```
 
 ## Sources
@@ -42,6 +44,11 @@ publications were not opened; the citations are the ones that package gives.
   so that their P values land near 1. Blackbodies average 1 per nm.
 - In the cone widget the spectrum's total power is the intensity slider, 0 to
   1, so each bar is at most 1.
+- Center-surround widget: `D = center - k * surround`, each side the mean of
+  its cone types' excitations `Q` for a single wavelength of unit power. It
+  uses `Q` for the response `R` (proportional in dim light), not
+  Naka-Rushton. The rest rate (40/s) and gain (80/s per unit of `D`) are
+  made up for illustration, not measured.
 - "Not reproducible" means some P is below zero by more than rounding (1e-9
   of the largest).
 

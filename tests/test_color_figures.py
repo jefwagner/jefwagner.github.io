@@ -19,7 +19,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 POST = REPO / "content/posts/color"
-WIDGETS = ["wavelength.js", "wave-builder.js", "cones.js", "spectral-rgb.js", "rgb-match.js"]
+WIDGETS = ["wavelength.js", "wave-builder.js", "cones.js", "spectral-rgb.js", "rgb-match.js",
+           "center-surround.js"]
 
 
 def find_node():
@@ -57,24 +58,31 @@ class Data(unittest.TestCase):
 
 class Post(unittest.TestCase):
 
-    def test_diagram_uses_the_site_tokens(self):
+    def test_diagrams_use_the_site_tokens(self):
         def tokens(css):
             dark, light = css.split("prefers-color-scheme: light", 1)
             find = lambda s: dict(re.findall(r"--([\w-]+):\s*(#[0-9A-Fa-f]{6})", s))
             return find(dark), find(light)
-        svg = (POST / "em-wave.svg").read_text()
-        ET.fromstring(svg)
-        for label in ("wavelength", "amplitude", "polarization", ">E<", ">B<"):
-            self.assertIn(label, svg)
-        for ours, theirs in zip(tokens(svg), tokens((REPO / "static/style.css").read_text())):
-            for token in ("bg", "fg", "fg-muted", "border"):
-                self.assertEqual(ours[token], theirs[token], token)
+        site = tokens((REPO / "static/style.css").read_text())
+        for name, labels in (
+            ("em-wave.svg", ("wavelength", "amplitude", "polarization", ">E<", ">B<")),
+            ("retina-wiring.svg", ("cones", "horizontal", "bipolar", "ganglion", "center", "surround")),
+        ):
+            svg = (POST / name).read_text()
+            ET.fromstring(svg)
+            for label in labels:
+                self.assertIn(label, svg)
+            for ours, theirs in zip(tokens(svg), site):
+                for token in ("bg", "fg", "fg-muted", "border"):
+                    self.assertEqual(ours[token], theirs[token], (name, token))
 
     def test_figures_are_placed_in_order(self):
         text = (POST / "index.md").read_text()
         places = [text.index('src="em-wave.svg"')]
         places += [text.index(f'<widget src="{src}"') for src in WIDGETS]
         self.assertEqual(places, sorted(places))
+        self.assertLess(places[-2], text.index('src="retina-wiring.svg"'))
+        self.assertLess(text.index('src="retina-wiring.svg"'), places[-1])
         self.assertRegex(text, r"(?m)^widgets = true")
 
 
@@ -93,7 +101,7 @@ class Widgets(unittest.TestCase):
             r = subprocess.run([node, str(REPO / "tests/color_check.mjs"), tmp],
                                capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertEqual(r.stdout.count("ok "), 18, r.stdout)
+            self.assertEqual(r.stdout.count("ok "), 21, r.stdout)
 
 
 if __name__ == "__main__":

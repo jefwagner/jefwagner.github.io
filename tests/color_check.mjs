@@ -77,9 +77,32 @@ await check("screen colors", () => {
   assert.deepEqual([650, 540, 450].map(hue), [0, 1, 2]);
   for (const nm of [380, 750]) assert.equal(m.css(m.spectralFaded(d, nm)), "rgb(0,0,0)");
   near(m.spectral(d, 380), m.spectral(d, 390), 0, "held below the data");
+  const five = [650, 600, 550, 500, 450], mix = (...p) => m.mixColour(d, five, p);
+  assert.equal(mix(0, 0, 0, 0, 0), "rgb(0,0,0)");
+  assert.equal(mix(1, 0, 0, 0, 0), m.css(m.spectral(d, 650)));
+  assert.equal(mix(1, 1, 0, 0, 1), mix(0.5, 0.5, 0, 0, 0.5));     // brightness is not shown
   // the published transform: Y of the cones is close to V(lambda), peak 1
   const y = d.lms.map((s) => m.apply(d.toXYZ, s)[1]);
   near([Math.max(...y)], [1], 0.01, "luminance peak");
+});
+
+await check("center and surround", () => {
+  const both = { centre: true, surround: true }, run = (...a) => m.centreSurround(d, ...a);
+  const q = d.lms[600 - 390];
+  near([run("same", both, 600, 0.8).D, run("lm", both, 600, 1).D, run("ml", both, 600, 1).D],
+       [0.2 * q[0], (q[0] - q[1]) / 2, (q[1] - q[0]) / 2], 1e-12, "D");
+  assert.equal(run("same", both, 600, 1).D, 0);
+  assert.ok(run("lm", both, 620, 1).D > 0 && run("lm", both, 500, 1).D < 0, "red against green");
+  assert.ok(run("s", both, 440, 1).D > 0 && run("s", both, 570, 1).D < 0, "blue against yellow");
+  const dark = run("lm", { centre: false, surround: false }, 600, 1);
+  assert.deepEqual([dark.D, dark.on, dark.off], [0, m.REST, m.REST]);
+  for (const key of Object.keys(m.WIRINGS)) for (let nm = 390; nm <= 750; nm += 10) {
+    for (const lit of [both, { centre: true, surround: false }, { centre: false, surround: true }]) {
+      const r = run(key, lit, nm, 1);
+      assert.ok(Math.abs(r.D) <= 1 && r.on >= 0 && r.off >= 0);
+      assert.ok(Math.sign(r.on - m.REST) === Math.sign(r.D) && Math.sign(m.REST - r.off) === Math.sign(r.D));
+    }
+  }
 });
 
 // --- drawing -----------------------------------------------------------------
@@ -108,7 +131,7 @@ for (const [w, big, tall] of [[620, 330, 400], [290, 430, 560]]) {
   await check(`drawing at ${w}px`, () => {
     for (const nm of [380, 390, 500, 580, 750]) draw.drawWavelength(recorder(w, 190), w, 190, d, nm, theme);
     for (const a of [[1, 1, 1, 1, 1], [0, 0, 0, 0, 0]]) {
-      draw.drawBuilder(recorder(w, 330), w, 330, d, [650, 600, 550, 500, 450], a, m.intensities(a), theme);
+      draw.drawBuilder(recorder(w, 390), w, 390, d, [650, 600, 550, 500, 450], a, m.intensities(a), theme);
     }
     for (const width of [0, 5, 200]) for (const k of [0, 1]) {
       const s = m.band(390, width);
@@ -116,6 +139,10 @@ for (const [w, big, tall] of [[620, 330, 400], [290, 430, 560]]) {
     }
     for (const s of Object.values(d.sources)) for (const nm of [390, 750]) {
       draw.drawSpectralRGB(recorder(w, big), w, big, m.spectralCurves(d, s), nm, theme);
+    }
+    for (const wiring of Object.keys(m.WIRINGS)) for (const centre of [true, false]) for (const surround of [true, false]) {
+      const s = { wiring, lit: { centre, surround }, nm: 440, k: 1 }, tallest = w > 480 ? 250 : 440;
+      draw.drawCentreSurround(recorder(w, tallest), w, tallest, d, s, m.centreSurround(d, wiring, s.lit, s.nm, s.k), theme);
     }
     for (const source of Object.keys(d.sources)) for (const t of ["single", "band", "white", "k2800", "k6500"]) {
       const ctx = recorder(w, tall), r = match(d, t, { nm: 500, width: 60 }, source);
@@ -152,7 +179,7 @@ Object.assign(globalThis, {
 });
 for (const width of [644, 300]) {
   El.width = width;
-  for (const name of ["wavelength", "wave-builder", "cones", "spectral-rgb", "rgb-match"]) {
+  for (const name of ["wavelength", "wave-builder", "cones", "spectral-rgb", "rgb-match", "center-surround"]) {
     await check(`${name} mounts at ${width}px`, async () => {
       const { default: mount } = await load(`${name}.js`);
       observers = [];

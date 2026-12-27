@@ -139,6 +139,14 @@ export function swatches(d, lights) {
   return rgb.map((c) => css(top > 0 ? c.map((x) => x / top) : [0, 0, 0]));
 }
 
+/** Screen colour of single-wavelength lights mixed with the given powers, at
+ *  full brightness; black when all are 0. */
+export function mixColour(d, wavelengths, powers) {
+  const lms = [0, 1, 2].map((t) =>
+    wavelengths.reduce((s, nm, i) => s + powers[i] * d.lms[nm - GRID.lo][t], 0));
+  return swatches(d, [lms])[0];
+}
+
 /** Linear sRGB of a pure spectral colour at full brightness. Below the cone
  *  data (390 nm) the colour at 390 nm is held: display only. */
 export function spectral(d, nm) {
@@ -154,6 +162,31 @@ const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3
 export function spectralFaded(d, nm) {
   const f = smooth((nm - 380) / 45) * smooth((750 - nm) / 70);
   return spectral(d, nm).map((x) => x * f);
+}
+
+// --- center and surround ------------------------------------------------------
+
+/** Cone types (0 L, 1 M, 2 S) pooled by the center and by the surround. */
+export const WIRINGS = {
+  same: ["L center, L surround", [0], [0]],
+  lm: ["L center, L+M surround", [0], [0, 1]],
+  ml: ["M center, L+M surround", [1], [0, 1]],
+  s: ["S center, L+M surround", [2], [0, 1]],
+  sum: ["L+M center, L+M surround", [0, 1], [0, 1]],
+};
+
+/** Illustrative spike rates, per second: at rest, and gained per unit of D. */
+export const REST = 40, GAIN = 80;
+
+/** D = center - k * surround, and the ON and OFF rates, for one wavelength of
+ *  unit power. lit: which parts the light falls on. Responses are taken as
+ *  proportional to the cone excitations (the dim-light limit). */
+export function centreSurround(d, wiring, lit, nm, k) {
+  const q = d.lms[nm - GRID.lo], [, inner, outer] = WIRINGS[wiring];
+  const mean = (types) => types.reduce((s, t) => s + q[t], 0) / types.length;
+  const centre = lit.centre ? mean(inner) : 0, surround = lit.surround ? mean(outer) : 0;
+  const D = centre - k * surround;
+  return { centre, surround, D, on: Math.max(0, REST + GAIN * D), off: Math.max(0, REST - GAIN * D) };
 }
 
 // --- waves -------------------------------------------------------------------

@@ -181,19 +181,21 @@ f_{\text{ON/OFF}} = \max(0, f_0 \pm g D),
 ```
 where `$f_0$` is the resting spike rate at the neutral bias from the ON or OFF cell and the plus-minus depends on whether the bipolar cell is an ON or OFF cell. Now comes the magic: remember that the same light is shining on the entire patch of cells, so the signal on the bipolar cell `$D$` will depend almost completely on the difference between the responses of the center and surround cells. If we have different photoreceptor cone types in the center and surround, then the signals that are sent to the brain are NOT pure cone excitations but combinations based on what the center and surround cell types are. The three structures we will consider are: a patch of `$L$` and `$M$` center cells with the same `$L$` and `$M$` surround, a single `$L$` center with `$L$` and `$M$` surround, and an `$S$` center with `$L$` and `$M$` surround.
 
-* `$(1-\tfrac{k}{2})(L + M)$`: senses total brightness of the light, especially in the yellow region.
+* `$(1-k)(L + M)/2$`: senses total brightness of the light, especially in the yellow region.
 * `$(1-\tfrac{k}{2})L - \tfrac{k}{2}M$`: difference between red and green wavelengths of light
 * `$S - \tfrac{k}{2}(L+M)$`: difference between the blue and yellow wavelengths of light
 
+The figure below is an exploration of that center-surround response for different configurations when excited by pure spectral colors of different wavelengths (again that first definition of color as a wavelength!). It is interesting how weak the red-green opponency response is compared to the blue-yellow, and shows that this model is still likely missing something important.
+
 <figure>
 {{ <widget src="center-surround.js" height={680} /> }}
-<figcaption>TODO: jef writes this</figcaption>
+<figcaption>Widget to explore the response sent to the brain from the center-surround structures discussed. In particular, at high <code>$k$</code> note the differential opponency response from the <code>$L-(L+M)$</code> and <code>$S-(L+M)$</code> for the red-green and blue-yellow wavelengths.</figcaption>
 </figure>
 
 This structure gives us our final definition of color:
 
 > 'Color is the strength of the brightness, red-green, and blue-yellow signals in the retinal neurons.'
 
-This also gives us a physically motivated justification for the `L*a*b*` (often spoken ell-a-b, not lab) color space, which is intended to be a more perceptually uniform color space, meaning that equal changes in coordinates should lead to equal perceptual color differences. I particularly like these spaces (in particular my favorite is [OKLab](https://en.wikipedia.org/wiki/Oklab_color_space)) because gradients defined in these spaces tend to look very uniform and look very good (to my eye at least).
+This also gives us a physically motivated justification for the `L*a*b*` (often spoken ell-a-b, not lab) color space[^history], which is intended to be a more perceptually uniform color space, meaning that equal changes in coordinates should lead to equal perceptual color differences. I particularly like these spaces because gradients defined in these spaces tend to look very uniform and look very good (to my eye at least), and in particular my current favorite is [OKLab](https://en.wikipedia.org/wiki/Oklab_color_space) which is both **more** perceptually uniform than CIELAB **and** simpler to convert to and from standard RGB color spaces.
 
-
+[^history]: Interestingly, the original `L*a*b*` color space was created well before the full structure and biophysical response of the cells in the retina were known or understood. The 'Commission internationale de l'éclairage' (International Commission on Illumination), abbreviated CIE, was created in 1913, and established the CIE XYZ color space in 1931 which is similar to the response values of the cone cells `$L$`, `$M$`, and `$S$`, but well before those specific values could be measured. In 1942, the scientist Elliot Quincy Adams attempted to map a previous perceptually uniform color space into the XYZ coordinates using simple math, and introduced a model with two distinct opponent colors. The first `L*a*b*`, now known as Hunter L,a,b and developed by Richard Hunter, was based on Adams's work. Later the CIE also adapted Adams's work to the CIELAB `L*a*b*` color space where they added stars to the coordinates to distinguish them from the Hunter Lab space. OKLab is a much more recent development that attempted to make conversion to/from sRGB simpler and make the color space more perceptually uniform. It is very interesting that the Lab color space was developed well before we understood the physical response simply through surveys of human perception. It blows my physicist mind that such accurate data and models were developed with so little precise quantitative data! The ingenuity and genius of people constantly astounds me.

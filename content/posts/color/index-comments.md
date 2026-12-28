@@ -8,23 +8,24 @@ are deliberate and not flagged. Last pass: 2026-12-28.
 
 ### To correct
 
-- **Three structures, the `L + M` factor:** should be `(1 - k)(L + M)/2`, not
-  `(1 - k/2)(L + M)`. Center and surround both average to `(L + M)/2`, so
-  `D = (L + M)/2 - k(L + M)/2`. It matters: at `k = 1` uniform brightness
-  cancels completely, while the version in the text keeps half of it. The `L`
-  and `S` rows are right.
-- **`L*a*b*`, "physically motivated justification":** too strong. CIELAB was
-  fitted to perceptual data, starting from XYZ rather than cones. What it
-  shares with the retina is the shape: compress, then take differences.
-  OKLab is a closer match: cone-like values, cube root, then differences.
-- **"These spaces" and gradients:** CIELAB gradients are known for blues
-  drifting to purple; OKLab was designed partly to fix that. The praise fits
-  OKLab better than both.
+- **History footnote, "so little precise quantitative data":** the biology was
+  missing, but the perceptual data was careful and quantitative. XYZ was
+  built on measured color matches (Wright, Guild, 1920s), not surveys.
+- **Widget caption, `L-(L+M)`:** taken literally this is `-M`. The surround is
+  an average, so `L-(L+M)/2`, and the same for `S`.
 
 ### To consider
 
 - **`Q` or `R`:** `D` is built from responses `R`, but the three signals are
   written `L, M, S`, defined earlier as the excitations `Q_T`.
+- **"Missing something important":** the weak red-green signal is partly real,
+  because L and M overlap so much. The better evidence that something is
+  missing is how large `k` must be: the green dip needs `k` above about 0.71,
+  while Croner & Kaplan (1995) report an average near 0.55.
+- **History footnote, opponent idea:** Lab was not inspired by cells, but it was
+  inspired by opponency. Hering proposed red-green and blue-yellow pairs from
+  perception in the 19th century, and Adams built on that. This would
+  strengthen the point: perception found the structure first.
 - **`S - (L + M)`:** S cones have their own dedicated wiring, so the simple
   center-surround picture is weakest here. A footnote would cover it.
 - **`L + M`, "yellow region":** the peak is yellow-green, near 555 nm.
@@ -40,12 +41,6 @@ are deliberate and not flagged. Last pass: 2026-12-28.
 - **Matcher caption:** when a target is out of range, the target and clipped
   swatches often look the same, because the reader's screen clips both.
 - **Rods and amacrine cells:** a clause each saying they are left out.
-
-### Still to write
-
-- **Center-surround widget caption:** still marked `TODO: jef writes this`. Worth
-  saying there: the spike rates are illustrative, and the widget uses the cone
-  excitation `Q` in place of the response `R`.
 
 ## Resolved
 
@@ -71,3 +66,7 @@ are deliberate and not flagged. Last pass: 2026-12-28.
   perception bullet is gone from the intro.
 - The `k` factors for the `L` and `S` centers use the surround average.
 - The final definition includes brightness.
+- The `L + M` factor is right, and all captions are written.
+- Lab: the retina is offered as a justification, with a footnote saying it was
+  not the inspiration. The gradient praise now singles out OKLab.
+- History footnote: Hunter Lab and CIELAB both trace back to Adams (1942).

@@ -6,15 +6,7 @@ are deliberate and not flagged. Last pass: 2026-12-28.
 
 ## Open
 
-### To correct
-
-- **History footnote, "so little precise quantitative data":** the biology was
-  missing, but the perceptual data was careful and quantitative. XYZ was
-  built on measured color matches (Wright, Guild, 1920s), not surveys.
-- **Widget caption, `L-(L+M)`:** taken literally this is `-M`. The surround is
-  an average, so `L-(L+M)/2`, and the same for `S`.
-
-### To consider
+### To consider (all optional)
 
 - **`Q` or `R`:** `D` is built from responses `R`, but the three signals are
   written `L, M, S`, defined earlier as the excitations `Q_T`.
@@ -70,3 +62,6 @@ are deliberate and not flagged. Last pass: 2026-12-28.
 - Lab: the retina is offered as a justification, with a footnote saying it was
   not the inspiration. The gradient praise now singles out OKLab.
 - History footnote: Hunter Lab and CIELAB both trace back to Adams (1942).
+- The center-surround caption uses the surround average, with `k`.
+- The history footnote credits color matching experiments, and its closing point
+  is that human perception could not be eliminated.

@@ -41,6 +41,14 @@ KaTeX sees it (`|_{` became `<em>`, `\,` lost its backslash, `\\` became
 
 GitHub renders ```` ```math ```` fences natively.
 
+Two places need care:
+
+- **In a footnote:** indent everything after the first paragraph by four
+  spaces, fences included, with blank lines between paragraphs. A fence at the
+  left margin ends the footnote.
+- **Inside raw HTML** (`<figcaption>`): markdown isn't processed there, so
+  write `<code>$k$</code>` instead of backticks.
+
 ## Porting notes into a post
 
 Notes written with plain `$...$` / `$$...$$` convert mechanically:
@@ -102,6 +110,11 @@ export default function mount(el) { /* build the figure inside el */ }
 - Plotly is a global (`Plotly`) when `plotly = true`.
 - A widget that throws shows an error in its own box; others still mount.
 - Reference: `content/posts/fixture-math-widgets/` (draft fixture).
+- Prefer canvas or SVG to Plotly when an agent builds the figure: the agent
+  container has no browser, but canvas drawing can be rendered with
+  `@napi-rs/canvas` and SVG with `resvg-py`, given a font file. Keep math,
+  drawing and page code in separate modules so node can test them, as
+  `content/posts/color/` does. Controls still need a check in a real browser.
 
 ## Code blocks
 

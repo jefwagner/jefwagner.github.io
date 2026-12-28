@@ -26,3 +26,13 @@
   port, so the rendered container has no 1111 and the preview runs on the
   host (`notes/post-workflow.md`). When agent-kit gains one, publish
   127.0.0.1:1111 again and restore the in-container preview.
+- Color post leftovers: the optional review points in
+  `content/posts/color/index-comments.md` (jef's prose to write), and
+  comparing a few cone values with cvrl.org, which the container could not
+  reach (`notes/color-data.md`).
+- Share the widget page code: `weld-page.js` and `color-page.js` both carry
+  theme reading and a resizing canvas. Move that to `static/` if a third post
+  needs it.
+- Install `gh` in the agent container, so agents can open the PRs that
+  `main` requires (raise with agent-kit; the PAT would also need pull-request
+  access).

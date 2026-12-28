@@ -2,24 +2,17 @@
 
 What remains for jef to write or decide. Mechanical fixes (typos, grammar,
 math markup, LaTeX slips) are applied directly and not listed. Spaced hyphens
-are deliberate and not flagged. Last pass: 2026-12-27.
+are deliberate and not flagged. Last pass: 2026-12-28.
 
 ## Open
 
 ### To correct
 
-- **Three structures, the `k` factors:** `D` uses the *average* over the
-  surround, and an even L and M surround averages to `(L + M)/2`. So:
-  - `L` center: `D = L - k(L + M)/2 = (1 - k/2) L - (k/2) M`, not
-    `(1 - k) L - k M`. As written, `k = 1` leaves `-M` alone and no
-    difference at all; with the average it leaves `(L - M)/2`.
-  - `S` center: `S - k(L + M)/2`.
-  - `L + M` center: `(1 - k)(L + M)/2`; right up to the factor of 2.
-
-  The widget already uses the averages.
-- **Final definition:** it leaves out the brightness signal `L + M`, one of the
-  three just listed. Without it, orange and brown are the same color, and so
-  are white and gray. Include it, or say the definition is of hue only.
+- **Three structures, the `L + M` factor:** should be `(1 - k)(L + M)/2`, not
+  `(1 - k/2)(L + M)`. Center and surround both average to `(L + M)/2`, so
+  `D = (L + M)/2 - k(L + M)/2`. It matters: at `k = 1` uniform brightness
+  cancels completely, while the version in the text keeps half of it. The `L`
+  and `S` rows are right.
 - **`L*a*b*`, "physically motivated justification":** too strong. CIELAB was
   fitted to perceptual data, starting from XYZ rather than cones. What it
   shares with the retina is the shape: compress, then take differences.
@@ -76,3 +69,5 @@ are deliberate and not flagged. Last pass: 2026-12-27.
   between cone types.
 - The retina section has its own opening and ends on a definition; the
   perception bullet is gone from the intro.
+- The `k` factors for the `L` and `S` centers use the surround average.
+- The final definition includes brightness.

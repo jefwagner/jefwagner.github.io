@@ -181,18 +181,18 @@ f_{\text{ON/OFF}} = \max(0, f_0 \pm g D),
 ```
 where `$f_0$` is the resting spike rate at the neutral bias from the ON or OFF cell and the plus-minus depends on whether the bipolar cell is an ON or OFF cell. Now comes the magic: remember that the same light is shining on the entire patch of cells, so the signal on the bipolar cell `$D$` will depend almost completely on the difference between the responses of the center and surround cells. If we have different photoreceptor cone types in the center and surround, then the signals that are sent to the brain are NOT pure cone excitations but combinations based on what the center and surround cell types are. The three structures we will consider are: a patch of `$L$` and `$M$` center cells with the same `$L$` and `$M$` surround, a single `$L$` center with `$L$` and `$M$` surround, and an `$S$` center with `$L$` and `$M$` surround.
 
-* `$(1-k)(L + M)$`: senses total brightness of the light, especially in the yellow region.
-* `$(1-k)L - k\,M$`: difference between red and green wavelengths of light
-* `$S - k(L+M)$`: difference between the blue and yellow wavelengths of light
+* `$(1-\tfrac{k}{2})(L + M)$`: senses total brightness of the light, especially in the yellow region.
+* `$(1-\tfrac{k}{2})L - \tfrac{k}{2}M$`: difference between red and green wavelengths of light
+* `$S - \tfrac{k}{2}(L+M)$`: difference between the blue and yellow wavelengths of light
 
 <figure>
-{{ <widget src="center-surround.js" height={470} /> }}
+{{ <widget src="center-surround.js" height={680} /> }}
 <figcaption>TODO: jef writes this</figcaption>
 </figure>
 
 This structure gives us our final definition of color:
 
-> 'Color is the strength of the red-green / blue-yellow signals in the retinal neurons.'
+> 'Color is the strength of the brightness, red-green, and blue-yellow signals in the retinal neurons.'
 
 This also gives us a physically motivated justification for the `L*a*b*` (often spoken ell-a-b, not lab) color space, which is intended to be a more perceptually uniform color space, meaning that equal changes in coordinates should lead to equal perceptual color differences. I particularly like these spaces (in particular my favorite is [OKLab](https://en.wikipedia.org/wiki/Oklab_color_space)) because gradients defined in these spaces tend to look very uniform and look very good (to my eye at least).
 

@@ -48,7 +48,9 @@ publications were not opened; the citations are the ones that package gives.
   its cone types' excitations `Q` for a single wavelength of unit power. It
   uses `Q` for the response `R` (proportional in dim light), not
   Naka-Rushton. The rest rate (40/s) and gain (80/s per unit of `D`) are
-  made up for illustration, not measured.
+  made up for illustration, not measured. Its curves are cone differences, not
+  the perceptual (hue cancellation) curves, whose red-green one is also
+  reddish at short wavelengths; here `L - M` is almost zero there.
 - "Not reproducible" means some P is below zero by more than rounding (1e-9
   of the largest).
 

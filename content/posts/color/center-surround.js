@@ -1,6 +1,6 @@
 // Light a patch of cones and follow the subtraction to the spike rates.
 import { drawCentreSurround } from "./color-draw.js";
-import { centreSurround, WIRINGS } from "./color-math.js";
+import { centreSurround, centreSurroundCurves, WIRINGS } from "./color-math.js";
 import { canvasIn, choice, controls, loadData, slider } from "./color-page.js";
 
 const LIGHT = {
@@ -13,7 +13,7 @@ const options = (o) => Object.entries(o).map(([key, [name]]) => [key, name]);
 
 export default async function mount(el) {
   const d = await loadData();
-  if (el.clientWidth < 505) el.style.height = "630px";     // panels stack
+  if (el.clientWidth < 505) el.style.height = "840px";     // panels stack
   const s = { wiring: "same", lit: LIGHT.both[1], nm: 600, k: 0.9 };
   let redraw = () => {};
   const rows = controls(el);
@@ -23,6 +23,7 @@ export default async function mount(el) {
   slider(rows, "k", { min: 0, max: 1, step: 0.05, value: s.k, digits: 2 }, (v) => { s.k = v; redraw(); });
   ({ redraw } = canvasIn(el, (ctx, w, h, theme) => {
     ctx.clearRect(0, 0, w, h);
-    return drawCentreSurround(ctx, w, h, d, s, centreSurround(d, s.wiring, s.lit, s.nm, s.k), theme);
+    return drawCentreSurround(ctx, w, h, d, s, centreSurround(d, s.wiring, s.lit, s.nm, s.k),
+                              centreSurroundCurves(d, s.wiring, s.lit, s.k), theme);
   }));
 }

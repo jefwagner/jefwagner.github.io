@@ -189,6 +189,10 @@ export function centreSurround(d, wiring, lit, nm, k) {
   return { centre, surround, D, on: Math.max(0, REST + GAIN * D), off: Math.max(0, REST - GAIN * D) };
 }
 
+/** centreSurround() at every wavelength from 390 to 750 nm. */
+export const centreSurroundCurves = (d, wiring, lit, k) =>
+  Array.from({ length: 361 }, (_, i) => centreSurround(d, wiring, lit, GRID.lo + i, k));
+
 // --- waves -------------------------------------------------------------------
 
 /** Relative intensities (amplitude squared) summing to 1, or all 0. */

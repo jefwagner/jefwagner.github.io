@@ -94,6 +94,11 @@ await check("center and surround", () => {
   assert.equal(run("same", both, 600, 1).D, 0);
   assert.ok(run("lm", both, 620, 1).D > 0 && run("lm", both, 500, 1).D < 0, "red against green");
   assert.ok(run("s", both, 440, 1).D > 0 && run("s", both, 570, 1).D < 0, "blue against yellow");
+  const curve = (key) => m.centreSurroundCurves(d, key, both, 1).map((c) => c.D);
+  const peak = (v, f) => 390 + v.indexOf(f(...v));
+  assert.deepEqual([peak(curve("s"), Math.max), peak(curve("s"), Math.min)], [442, 554]);
+  assert.deepEqual([peak(curve("lm"), Math.min), peak(curve("lm"), Math.max)], [520, 605]);
+  near(curve("ml"), curve("lm").map((x) => -x), 1e-12, "M center mirrors L center");
   const dark = run("lm", { centre: false, surround: false }, 600, 1);
   assert.deepEqual([dark.D, dark.on, dark.off], [0, m.REST, m.REST]);
   for (const key of Object.keys(m.WIRINGS)) for (let nm = 390; nm <= 750; nm += 10) {
@@ -141,8 +146,9 @@ for (const [w, big, tall] of [[620, 330, 400], [290, 430, 560]]) {
       draw.drawSpectralRGB(recorder(w, big), w, big, m.spectralCurves(d, s), nm, theme);
     }
     for (const wiring of Object.keys(m.WIRINGS)) for (const centre of [true, false]) for (const surround of [true, false]) {
-      const s = { wiring, lit: { centre, surround }, nm: 440, k: 1 }, tallest = w > 480 ? 250 : 440;
-      draw.drawCentreSurround(recorder(w, tallest), w, tallest, d, s, m.centreSurround(d, wiring, s.lit, s.nm, s.k), theme);
+      const s = { wiring, lit: { centre, surround }, nm: 440, k: 1 }, tallest = w > 480 ? 466 : 656;
+      draw.drawCentreSurround(recorder(w, tallest), w, tallest, d, s, m.centreSurround(d, wiring, s.lit, s.nm, s.k),
+                              m.centreSurroundCurves(d, wiring, s.lit, s.k), theme);
     }
     for (const source of Object.keys(d.sources)) for (const t of ["single", "band", "white", "k2800", "k6500"]) {
       const ctx = recorder(w, tall), r = match(d, t, { nm: 500, width: 60 }, source);
@@ -161,12 +167,12 @@ let observers = [];
 class El {
   constructor(tag) { Object.assign(this, { tag, children: [], style: {}, on: {}, attrs: {} }); }
   get clientWidth() { return El.width; }
-  get clientHeight() { return 430; }
+  get clientHeight() { return 660; }
   append(...c) { this.children.push(...c); }
   setAttribute(k, v) { this.attrs[k] = v; }
   addEventListener(t, f) { (this.on[t] ??= []).push(f); }
   fire(t, e = {}) { (this.on[t] ?? []).forEach((f) => f(e)); }
-  getContext() { return this.ctx ??= recorder(El.width, 430); }
+  getContext() { return this.ctx ??= recorder(El.width, 660); }
   all(tag) { return this.children.flatMap((c) => (c.all ? [...(c.tag === tag ? [c] : []), ...c.all(tag)] : [])); }
 }
 Object.assign(globalThis, {

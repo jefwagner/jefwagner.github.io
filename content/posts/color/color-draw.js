@@ -273,8 +273,43 @@ export function drawMatch(ctx, w, h, m, theme) {
 /** Seconds of spike train shown. */
 export const TRAIN = 0.5;
 
-/** s: {wiring, lit, nm, k}; r: the result of centreSurround(). */
-export function drawCentreSurround(ctx, w, h, d, s, r, theme) {
+/** Height of the curve panel under the patch and the spike trains. */
+const CURVES = 216;
+
+/** D against wavelength for the ON cell, mirrored for the OFF cell, over the
+ *  center and surround parts it is made from. */
+function responseCurves(ctx, y, w, s, r, curves, theme) {
+  text(ctx, "D at each wavelength", 4, y + 14, { colour: theme.fg, weight: "600" });
+  const styles = {
+    on: [theme.fg, 2.5, []], off: [theme.fg, 1.75, [7, 4]],
+    centre: [theme.muted, 1.25, []], surround: [theme.muted, 1.25, [2, 3]],
+  };
+  const key = [["ON", "on", 44], ["OFF", "off", 50], ["center", "centre", 64], ["\u2212k \u00d7 surround", "surround", 104]];
+  let x = 4;
+  for (const [label, name, wide] of key) {
+    stroke(ctx, [[x, y + 29], [x + 18, y + 29]], ...styles[name]);
+    text(ctx, label, x + 22, y + 33, { colour: theme.fg, size: 11 });
+    x += wide + 8;
+  }
+  const f = frame(ctx, { x: 0, y: y + 18, w, h: CURVES - 18 }, -1, 1, [-1, 0, 1], theme, { digits: 0 });
+  const plot = (name, value) => stroke(ctx, visible(curves, (nm, c) => [f.X(nm), f.Y(value(c))]), ...styles[name]);
+  if (s.lit.centre) plot("centre", (c) => c.centre);
+  if (s.lit.surround) plot("surround", (c) => -s.k * c.surround);
+  plot("off", (c) => -c.D);
+  plot("on", (c) => c.D);
+  stroke(ctx, [[f.X(s.nm), f.t], [f.X(s.nm), f.b]], theme.fg, 1);
+  for (const v of [-r.D, r.D]) {
+    ctx.beginPath(); ctx.arc(f.X(s.nm), f.Y(v), 4.5, 0, 7);
+    ctx.fillStyle = theme.fg; ctx.fill();
+    ctx.strokeStyle = theme.bg; ctx.lineWidth = 2; ctx.stroke();
+  }
+}
+
+/** s: {wiring, lit, nm, k}; r: the result of centreSurround(); curves: of
+ *  centreSurroundCurves(), for the same settings. */
+export function drawCentreSurround(ctx, w, h, d, s, r, curves, theme) {
+  h -= CURVES;
+  responseCurves(ctx, h, w, s, r, curves, theme);
   const wide = w >= 480;
   const field = wide ? { x: 0, w: 230, h } : { x: 0, w, h: 190 };
   const side = wide ? { x: 250, y: 0, w: w - 256 } : { x: 4, y: 200, w: w - 8 };

@@ -5,7 +5,7 @@
 **jefwagner.github.io** is jef's personal site, rebuilt from scratch as a Zola
 (v0.23.6) blog: a landing page listing posts, `/posts/<slug>/` articles, and an
 `/about/` page, in an Ayu Dark theme with KaTeX math and embeddable interactive
-widgets (Plotly). It also serves as-you-like-it, a Godot web game, from
+widgets (canvas or Plotly). It also serves as-you-like-it, a Godot web game, from
 `static/`.
 
 It exists so jef can publish articles in which he works through an idea in his
@@ -21,15 +21,16 @@ CI.
 
 **Status:** live since 2026-11-21. `main` is the site: GitHub Actions
 (`.github/workflows/site.yml`) checks every push and PR, and deploys on push
-to `main`, which takes changes only through a PR. First post
-`/posts/thermo/` is published. Landing and about text are jef's; his AI
+to `main`, which takes changes only through a PR. Three posts are published:
+`/posts/thermo/`, `/posts/weld-0/` and `/posts/color/`; the last two carry
+diagrams and interactive widgets built on real data. Landing and about text are jef's; his AI
 policy is its own page, `/ai-policy/`, linked from the site footer. The hero
 is the moonbase day/night banner, credited in the footer (`hero_credit`).
 The repo lives at `~/projects/blog`; agents (pi and Claude Code) work in a
 devcontainer rendered by `agentkit` from `agentkit.toml`, started with
 `agentkit up` and entered with `agentkit shell`. jef's own host work is in
 a separate clone, `~/src/blog`. The container publishes no port yet, so
-previews run on the host, from that clone. Next: new posts,
+previews run on the host, from that clone. No post is in progress. Next: new posts,
 following `notes/post-workflow.md`; open items are in `backlog.md`.
 
 ## Writing rule (prose is jef's)

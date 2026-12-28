@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-27: color post published
+
+`/posts/color/`, "Math-y exploration of color", is live (PR #15): color as a
+wavelength, a spectrum, cone excitations and RGB mixes, then opponent signals
+in the retina, ending with Lab. The prose is jef's; agents reviewed it and
+built the figures.
+
+- Two SVG diagrams (the electromagnetic wave, the retina wiring) and six
+  canvas widgets, from a single wavelength through RGB matching to a
+  center-surround cell with its response curves.
+- The widgets compute from real data: Stockman & Sharpe cone sensitivities
+  and measured CRT and LCD primaries, from a pinned colour-science commit
+  (BSD-3-Clause). Sources, conventions and simplifications:
+  `notes/color-data.md`.
+- The figures began as an unsupervised run
+  (`notes/unsupervised-2026-12-24-color-figures.md`); the center-surround
+  widget, wiring diagram and mixed-color box followed in pair review.
+- `tests/test_color_figures.py` checks the data, the arithmetic, the drawing
+  and widget mounting without a browser.
+
+## 2026-12-22: weld-0 post published
+
+`/posts/weld-0/`, a "spherical cow" model of arc welding, is live (PR #14).
+(Entry added 2026-12-27; it was missed at the time.)
+
+- A steady 3D heat simulation in NGSolve (`sim/weld-0/`) supplies the data for
+  the post's diagrams, property plots, cutaway animation, slices, etch view and
+  parameter explorer. CI does not run it.
+- Method, checks and sources: `notes/weld-0-simulation.md`,
+  `notes/weld-0-materials.md`, and the run summary
+  `notes/unsupervised-2026-12-22-weld-0-figures.md`.
+
 ## 2026-12-11: re-rendered for `agentkit up` and the installed kit
 
 blog's container now starts with `agentkit up` and is entered with

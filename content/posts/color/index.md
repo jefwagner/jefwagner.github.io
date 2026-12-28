@@ -1,8 +1,8 @@
 +++
 title = "Math-y exploration of color"
-date = 2026-12-23
+date = 2026-12-27
 description = "A survey of color from the physics of light and biology of the eye, and how they relate to the different ways we try and define and capture color."
-draft = true
+draft = false
 
 [extra]
 math = true       # KaTeX; write math as ```math fences / `$...$` code

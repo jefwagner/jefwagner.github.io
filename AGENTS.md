@@ -77,12 +77,16 @@ following `notes/post-workflow.md`; open items are in `backlog.md`.
   See `notes/weld-0-simulation.md` and `notes/weld-0-materials.md`.
 - `sim/color/` — data export and wave diagram for the color post (`uv run`,
   needs the network); not run by CI. See `notes/color-data.md`.
+- `sim/pixel-world/` — size table and tile diagram for the pixel-world post;
+  tests compare both with the post. See `notes/pixel-world-figures.md`.
 - `scripts/check` — runs every test suite (what CI runs).
 - `tests/` — `check_site.py` (site build checks), `test_notes_to_post.py`,
   `test_new_post.py`, `test_hero_gen.py` (no network, no spend),
   `test_weld_figures.py` (weld-0 data, drawing and widgets; uses node),
   `test_color_figures.py` (color post data, math, drawing and widgets; uses
   node),
+  `test_pixel_world_figures.py` (pixel-world table, diagram, math, drawing and
+  widgets; uses node),
   `katex_check.js`.
 - `.github/workflows/site.yml` — CI checks on every push/PR; build (no
   drafts) and Pages deploy on push to `main`. Zola version + sha256 pinned

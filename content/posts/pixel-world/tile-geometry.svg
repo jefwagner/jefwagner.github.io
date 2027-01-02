@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 325" role="img">
+<style>
+  :root { --bg: #0D1017; --fg: #BFBDB6; --fg-muted: #8A9199; --border: #1F2430; --floor: #35533A; --wall: #6B3A3F; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #FCFCFC; --fg: #5C6166; --fg-muted: #6B7178; --border: #E1E4E8; --floor: #C6E3C4; --wall: #EBC4C4; }
+  }
+  polygon { stroke: var(--fg); stroke-width: 1.5; stroke-linejoin: round; }
+  .floor { fill: var(--floor); } .wall { fill: var(--wall); }
+  .dim { stroke: var(--fg); stroke-width: 1.25; }
+  .guide { stroke: var(--fg-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  text { fill: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .label { font-size: 17px; font-style: italic; }
+  .title { font-size: 15px; font-weight: 600; }
+</style>
+<rect width="560" height="325" fill="var(--bg)"/>
+<text x="125" y="16" text-anchor="middle" class="title">cardinal view</text>
+<text x="412" y="16" text-anchor="middle" class="title">diagonal view</text>
+<polygon class="floor" points="55,61 195,61 195,131 55,131"/>
+<polygon class="wall" points="55,131 195,131 195,251 55,251"/>
+<path class="dim" d="M55 47L195 47"/><path class="dim" d="M55 43L55 51"/><path class="dim" d="M195 43L195 51"/>
+<text x="125" y="40" text-anchor="middle" class="label">L</text>
+<path class="dim" d="M41 61L41 131"/><path class="dim" d="M37 61L45 61"/><path class="dim" d="M37 131L45 131"/>
+<text x="33" y="101" text-anchor="end" class="label">W</text>
+<path class="dim" d="M41 131L41 251"/><path class="dim" d="M37 131L45 131"/><path class="dim" d="M37 251L45 251"/>
+<text x="33" y="196" text-anchor="end" class="label">V</text>
+<polygon class="floor" points="312,111 412,61 512,111 412,161"/>
+<polygon class="wall" points="312,111 412,161 412,281 312,231"/>
+<path class="guide" d="M312 111L312 47"/>
+<path class="guide" d="M512 111L512 47"/>
+<path class="dim" d="M312 47L512 47"/><path class="dim" d="M312 43L312 51"/><path class="dim" d="M512 43L512 51"/>
+<text x="412" y="40" text-anchor="middle" class="label">2p</text>
+<path class="guide" d="M412 61L526 61"/>
+<path class="guide" d="M412 161L526 161"/>
+<path class="dim" d="M526 61L526 161"/><path class="dim" d="M522 61L530 61"/><path class="dim" d="M522 161L530 161"/>
+<text x="534" y="116" text-anchor="start" class="label">q</text>
+<path class="dim" d="M298 111L298 231"/><path class="dim" d="M294 111L302 111"/><path class="dim" d="M294 231L302 231"/>
+<text x="290" y="176" text-anchor="end" class="label">V</text>
+<path class="guide" d="M312 231L312 295"/>
+<path class="guide" d="M412 281L412 295"/>
+<path class="dim" d="M312 295L412 295"/><path class="dim" d="M312 291L312 299"/><path class="dim" d="M412 291L412 299"/>
+<text x="362" y="312" text-anchor="middle" class="label">p</text>
+<path class="guide" d="M312 231L426 231"/>
+<path class="guide" d="M412 281L426 281"/>
+<path class="dim" d="M426 231L426 281"/><path class="dim" d="M422 231L430 231"/><path class="dim" d="M422 281L430 281"/>
+<text x="434" y="261" text-anchor="start" class="label">q/2</text>
+</svg>

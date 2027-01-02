@@ -7,7 +7,7 @@ draft = true
 [extra]
 math = true         # KaTeX; write math as ```math fences / `$...$` code
 # plotly = true     # Plotly + widgets.js
-# widgets = true    # widgets.js only
+widgets = true      # widgets.js only
 # hero_image = "img/x.png"
 +++
 
@@ -47,7 +47,12 @@ Below is the demo that realized all these goals. It shows a simple scene with ti
 ground and walls, with characters and objects (in this case bushes and trees) as pure
 sprites. Use the arrow keys to move around and Q & E to rotate the camera.
 
-**INCLUDE DEMO HERE**
+<figure>
+{{ <widget src="demo.js" height={540} /> }}
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
+
+[Open the demo on its own page](https://jefwagner.github.io/pixel-world/)
 
 The demo is all that has been done: you can see it has a bit of an effect where you
 can't always tell what is close/far or what's in front of or beside something else. It
@@ -69,7 +74,10 @@ a long diagonal `$2p$` and short diagonal `$q$`. A vertical tile will be a paral
 with a (foreshortened) height of `$V$` and diagonal with a (screen) horizontal size `$p$`
 and vertical size `$q/2$`. So we have the condition `$L, W, V, p, q/2$` are integers.
 
-**INCLUDE DIAGRAMS HERE**
+<figure>
+<img src="tile-geometry.svg" width="560" height="325" alt="A floor tile and a wall tile in two views. Cardinal: a rectangle L wide and W high, above a wall V high. Diagonal: a diamond 2p wide and q high, above a slanted wall p wide, V high, whose lower edge drops by q/2." style="max-width:100%;height:auto">
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
 
 ### Tiling
 
@@ -104,7 +112,21 @@ options. Because I like the clean 2-to-1 pixel lines for 'straight' lines in the
 diagonal views, I limited my `$\theta$` viewing angles to near 30 degrees. With these
 restrictions I found many good options as shown in the table below:
 
-**INCLUDE TABLE of L,W,p,q, abs(s_x-1), abs(s_y-1), abs(theta_0-theta_{45})/30**
+<figure style="overflow-x:auto">
+
+| `$L$` | `$W$` | `$p$` | `$q$` | `$\lvert s_x - 1\rvert$` | `$\lvert s_y - 1\rvert$` | `$\lvert\theta_0 - \theta_{45}\rvert / 30^\circ$` |
+|--:|--:|--:|--:|--:|--:|--:|
+| **14** | **7** | **10** | **10** | **0.0102** | **0.0025** | **0.0084** |
+| 20 | 10 | 14 | 14 | 0.0101 | 0.0025 | 0.0083 |
+| 21 | 10 | 15 | 14 | 0.0102 | 0.0023 | 0.0081 |
+| 27 | 13 | 19 | 18 | 0.0048 | 0.0048 | 0.0169 |
+| 27 | 14 | 19 | 20 | 0.0048 | 0.0027 | 0.0086 |
+| 28 | 14 | 20 | 20 | 0.0102 | 0.0025 | 0.0084 |
+| 34 | 17 | 24 | 24 | 0.0017 | 0.0004 | 0.0014 |
+| 34 | 18 | 24 | 26 | 0.0017 | 0.0060 | 0.0182 |
+
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
 
 For the demo, I chose to work with the `$L=14, W=7, p=q=10$` line because it has a VERY good
 match between cardinal and diagonal views and it allowed for both chunky pixel art at
@@ -128,7 +150,10 @@ contiguous set of 14x7 pixels. The diamonds on the other hand are a little more 
 As we slide the diamond around, the pattern of pixels inside changes, as
 seen in the figure below.
 
-**INCLUDE WIDGET FOR HIGHLIGHTED PIXELS DIAMOND MOVES**
+<figure>
+{{ <widget src="diamond-pixels.js" height={500} /> }}
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
 
 Since we want the displayed art to match the drawn art, we restrict where the diamond
 falls on the pixel grid such that it will always appear the same. We are also big fans
@@ -137,7 +162,10 @@ below shows 3D blocks with vertical walls with both setups in a rotating pattern
 As you can see, the 20x9 diamonds work with the vertical walls better, because otherwise
 a single vertical stripe of pixels from the other side block is seen.
 
-**INCLUDE FIGURE WITH ROTATING TILES WITH WALLS BELOW**
+<figure>
+{{ <widget src="block-rotation.js" height={340} /> }}
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
 
 ### Camera constraints and texture sampling
 
@@ -166,10 +194,7 @@ TODO: finish section
 TODO: finish section - theme: keep the aesthetic - integer scaling, but keep some modern
 convenience, smooth scrolling
 
-**INCLUDE WIDGET FOR SMOOTH SCROLLING** - I would suggest a windowed view on a grid,
-where the boundary of the window is partially transparent, so you can still make out the
-grid underneath - the grid should be very rough maybe 20 or so pixels across and the
-view should be only slightly smaller - maybe 16 pixels, then show a square of pixels or
-a 2-4-4-2 ball of pixels that 'moves' smoothly by scrolling grid in the window, then
-jumping the pixels in the grid AND jumping the grid such that the movement of the ball
-was smooth.
+<figure>
+{{ <widget src="smooth-scroll.js" height={480} /> }}
+<figcaption>TODO: jef writes this</figcaption>
+</figure>
